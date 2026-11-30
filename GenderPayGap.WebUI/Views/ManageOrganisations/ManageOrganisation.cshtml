@@ -59,7 +59,8 @@
             
             <div class="block-for-reporting-year"
                  style="@(hideReportingYear ? "display: none;" : null)">
-                <h3 class="govuk-heading-m govuk-!-font-size-27 govuk-!-margin-top-8">
+                <h3 id="reporting-year-@reportingYear"
+                    class="govuk-heading-m govuk-!-font-size-27 govuk-!-margin-top-8">
                     Reporting year @(ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(reportingYear))
                 </h3>
                 

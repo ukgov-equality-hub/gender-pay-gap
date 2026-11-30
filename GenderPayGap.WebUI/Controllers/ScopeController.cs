@@ -362,7 +362,30 @@ public class ScopeController : Controller
             SendScopeChangeEmails(organisation, reportingYear, newScope);
         }
 
-        return View("DeclaredScopeForYear", viewModel);
+        bool updateBusinessInformationJourneyIsLive = reportingYear >= Global.FirstReportingYearToUpdateBusinessInformation;
+
+        if (updateBusinessInformationJourneyIsLive)
+        {
+            return RedirectToAction("EmployerInformationCheckAnswersGet", "Scope", new { encryptedOrganisationId, reportingYear = reportingYear });
+        }
+        else
+        {
+            return Redirect($"{Url.Action("ManageOrganisationGet", "ManageOrganisations", new { encryptedOrganisationId })}#reporting-year-{reportingYear}");
+        }
+    }
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year/{reportingYear}/employer-information-check-answers")]
+    public IActionResult EmployerInformationCheckAnswersGet(string encryptedOrganisationId, int reportingYear)
+    {
+        long organisationId = ControllerHelper.DecryptOrganisationIdOrThrow404(encryptedOrganisationId);
+        ControllerHelper.ThrowIfUserAccountRetiredOrEmailNotVerified(User, dataRepository);
+        ControllerHelper.ThrowIfUserDoesNotHavePermissionsForGivenOrganisation(User, dataRepository, organisationId);
+        ControllerHelper.ThrowIfReportingYearIsOutsideOfRange(reportingYear, organisationId, dataRepository);
+        
+        Organisation organisation = dataRepository.Get<Organisation>(organisationId);
+        OrganisationScope organisationScope = organisation.GetScopeForYear(reportingYear);
+            
+        return View("EmployerInformationCheckAnswers", organisationScope);
     }
 
     private void SendScopeChangeEmails(Organisation organisation, int reportingYear, ScopeStatuses newScope)
