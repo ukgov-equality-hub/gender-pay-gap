@@ -1,5 +1,4 @@
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Admin.AdminBulkMarkFeedbackAsSpamViewModel
 
 @{
@@ -7,36 +6,31 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Feedback",
+                HtmlOrText = new("Feedback"),
                 Href = Url.Action("ViewFeedback", "AdminFeedback")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Bulk mark feedback as spam"
+                HtmlOrText = new("Bulk mark feedback as spam")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
         
-        @await Html.GovUkErrorSummary(ViewData.ModelState)
+        @await Html.GovUkErrorSummaryIfNeeded()
         
         <span class="govuk-caption-xl">Administration</span>
         <h1 class="govuk-heading-xl">
@@ -46,23 +40,27 @@
         <form method="POST" action="@Url.Action("BulkMarkFeedbackAsSpamPost", "AdminFeedback")">
             @(Html.AntiForgeryToken())
 
-            @await Html.GovUkTextAreaFor(
+            @(await Html.GovUkTextareaFor(
                 m => m.FeedbackIdsToMarkAsSpam,
-                rows: 20,
-                labelOptions: new LabelViewModel
+                new()
                 {
-                    Text = "Feedback IDs to mark as spam",
-                    Classes = "govuk-label--m"
-                },
-                hintOptions: new HintViewModel
-                {
-                    Text = "Put each ID on a separate line, with no other formating (e.g. no commas)"
-                })
+                    Rows = 20,
+                    Label = new()
+                    {
+                        HtmlOrText = new("Feedback IDs to mark as spam"),
+                        Classes = ["govuk-label--m"]
+                    },
+                    Hint = new()
+                    {
+                        HtmlOrText = new("Put each ID on a separate line, with no other formating (e.g. no commas)")
+                    }
+                }
+            ))
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Continue",
-                Classes = "govuk-!-margin-bottom-4"
+                HtmlOrText = new("Continue"),
+                Classes = ["govuk-!-margin-bottom-4"]
             }))
 
             <p class="govuk-body">
