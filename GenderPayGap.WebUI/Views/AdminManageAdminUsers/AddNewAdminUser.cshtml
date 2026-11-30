@@ -1,5 +1,4 @@
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Admin.AdminAddNewAdminUserViewModel
 
 @{
@@ -7,30 +6,25 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Admin users",
+                HtmlOrText = new("Admin users"),
                 Href = Url.Action("ViewAdminUsers", "AdminManageAdminUsers")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Add new admin user"
+                HtmlOrText = new("Add new admin user")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
@@ -41,7 +35,7 @@
             Add new admin user
         </h1>
         
-        @await Html.GovUkErrorSummary(ViewData.ModelState)
+        @await Html.GovUkErrorSummaryIfNeeded()
         
         <p class="govuk-body govuk-!-margin-bottom-1">
             To add a new admin user:
@@ -63,30 +57,38 @@
         <form method="POST" action="@Url.Action("AddNewAdminUserPost", "AdminManageAdminUsers")">
             @(Html.AntiForgeryToken())
 
-            @await Html.GovUkTextInputFor(
+            @(await Html.GovUkTextInputFor(
                 m => m.EmailAddress,
-                classes: "govuk-input--width-20",
-                labelOptions: new LabelViewModel
+                new()
                 {
-                    Text = "Email address",
-                    Classes = "govuk-label--s"
-                },
-                formGroupOptions: new FormGroupViewModel
-                {
-                    Classes = "govuk-!-margin-top-6"
-                })
+                    Label = new()
+                    {
+                        HtmlOrText = new("Email address"),
+                        Classes = ["govuk-label--s"]
+                    },
+                    Classes = ["govuk-input--width-20"],
+                    FormGroup = new()
+                    {
+                        Classes = ["govuk-!-margin-top-6"]
+                    }
+                }
+            ))
             
-            @(await Html.GovUkCheckboxFromBoolFor(
+            @(await Html.GovUkCheckboxItemFor(
                 m => m.ReadOnly,
-                label: new LabelViewModel
+                new()
                 {
-                    Text = "Make this admin user Read-Only"
-                }))
+                    Label = new()
+                    {
+                        HtmlOrText = new("Make this admin user Read-Only")
+                    }
+                }
+            ))
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Continue",
-                Classes = "govuk-!-margin-bottom-4"
+                HtmlOrText = new("Continue"),
+                Classes = ["govuk-!-margin-bottom-4"]
             }))
 
             <p class="govuk-body">
