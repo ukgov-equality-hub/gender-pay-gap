@@ -1,6 +1,5 @@
 ﻿@using GenderPayGap.Database
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.ManageOrganisations.ManageOrganisationsViewModel
 
 @{
@@ -80,10 +79,10 @@
             </tbody>
         </table>
         
-        @(await Html.GovUkButton(new ButtonViewModel
+        @(await Html.GovUkButton(new()
         {
-            Text = "Add employer",
-            Classes = "govuk-!-margin-bottom-8",
+            HtmlOrText = new("Add employer"),
+            Classes = ["govuk-!-margin-bottom-8"],
             Href = Url.Action("ChooseSector", "AddOrganisationChooseSector")
         }))
         
