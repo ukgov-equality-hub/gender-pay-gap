@@ -1,5 +1,4 @@
-﻿@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+﻿@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Account.VerifyEmailChangeViewModel
 
 @{
@@ -13,7 +12,7 @@
             Change email address
         </h1>
 
-        @(await Html.GovUkErrorSummary(ViewData.ModelState))
+        @await Html.GovUkErrorSummaryIfNeeded()
 
         <p class="govuk-body">
             You are changing your email address
@@ -33,17 +32,20 @@
 
             @(await Html.GovUkTextInputFor(
                 m => m.Password,
-                type: "password",
-                labelOptions: new LabelViewModel { Text = "Password" },
-                classes: "govuk-input--width-20",
-                formGroupOptions: new FormGroupViewModel { Classes = "govuk-!-margin-bottom-3" },
-                autocomplete: "current-password"
-                ))
+                new()
+                {
+                    Type = "password",
+                    Label = new() { HtmlOrText = new("Password") },
+                    Classes = ["govuk-input--width-20"],
+                    FormGroup = new() { Classes = ["govuk-!-margin-bottom-3"] },
+                    Autocomplete = "current-password"
+                }
+            ))
         
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Confirm",
-                Classes = "govuk-!-margin-bottom-4"
+                HtmlOrText = new("Confirm"),
+                Classes = ["govuk-!-margin-bottom-4"]
             }))
         
         </form>

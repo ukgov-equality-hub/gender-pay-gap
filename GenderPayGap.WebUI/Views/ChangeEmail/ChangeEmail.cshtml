@@ -1,6 +1,5 @@
 ﻿@using GenderPayGap.WebUI.Helpers
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Account.ChangeEmailViewModel
 
 @{
@@ -10,29 +9,26 @@
 @section BeforeMain {
     @{
         var crumbs = new List<CrumbViewModel>();
-        @if (User.IsInRole(LoginRoles.GpgAdmin))
+        if (User.IsInRole(LoginRoles.GpgAdmin))
         {
-            crumbs.Add(new CrumbViewModel
+            crumbs.Add(new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             });
         }
-        crumbs.Add(new CrumbViewModel
+        crumbs.Add(new()
         {
-            Text = "Manage account",
+            HtmlOrText = new("Manage account"),
             Href = Url.Action("ManageAccountGet", "ManageAccount")
         });
-        crumbs.Add(new CrumbViewModel
+        crumbs.Add(new()
         {
-            Text = "Change email address"
+            HtmlOrText = new("Change email address")
         });
-    }
 
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        @(await Html.GovUkBreadcrumbs(new() { Crumbs = crumbs }))
+    }
 }
 
 <div class="govuk-grid-row">
@@ -42,25 +38,28 @@
             Change email address
         </h1>
 
-        @(await Html.GovUkErrorSummary(ViewData.ModelState))
+        @await Html.GovUkErrorSummaryIfNeeded()
 
         <form method="post" action="@(Url.Action("ChangeEmailPost", "ChangeEmail"))">
             @(Html.AntiForgeryToken())
 
             @(await Html.GovUkTextInputFor(
                 m => m.NewEmailAddress,
-                type: "email",
-                labelOptions: new LabelViewModel { Text = "Enter your new email address" },
-                classes: "govuk-input--width-20",
-                formGroupOptions: new FormGroupViewModel { Classes = "govuk-!-margin-bottom-3" },
-                autocomplete: "email",
-                spellcheck: false
-                ))
+                new()
+                {
+                    Type = "email",
+                    Label = new() { HtmlOrText = new("Enter your new email address") },
+                    Classes = ["govuk-input--width-20"],
+                    FormGroup = new() { Classes = ["govuk-!-margin-bottom-3"] },
+                    Autocomplete = "email",
+                    Spellcheck = false
+                }
+            ))
         
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Confirm",
-                Classes = "govuk-!-margin-bottom-4"
+                HtmlOrText = new("Confirm"),
+                Classes = ["govuk-!-margin-bottom-4"]
             }))
         
         </form>
