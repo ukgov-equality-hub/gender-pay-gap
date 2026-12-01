@@ -1,8 +1,7 @@
 ﻿@using GenderPayGap.Core
 @using GenderPayGap.Database
 @using GenderPayGap.WebUI.Helpers
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.Database.Organisation
 
 @{
@@ -10,30 +9,25 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.OrganisationName,
+                HtmlOrText = new(Model.OrganisationName),
                 Href = Url.Action("ViewOrganisation", "AdminViewOrganisation", new {id = Model.OrganisationId})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Status history"
+                HtmlOrText = new("Status history")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <span class="govuk-caption-xl">Administration</span>
@@ -69,10 +63,10 @@
              Model.Status == OrganisationStatuses.Deleted ||
              Model.Status == OrganisationStatuses.Pending)
     {
-        @await Html.GovUkButton(new ButtonViewModel
+        @await Html.GovUkButton(new()
         {
             Href = Url.Action("ChangeStatusGet", "AdminOrganisationStatus", new {id = Model.OrganisationId}),
-            Text = "Change status"
+            HtmlOrText = new("Change status")
         })
     }
     else
