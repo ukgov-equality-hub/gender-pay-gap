@@ -1,7 +1,6 @@
 ﻿@using GenderPayGap.Core.Helpers
 @using GenderPayGap.WebUI.Views.Components.StatusMessages
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Report.ReportDiscardDraftViewModel
 
 @{
@@ -17,41 +16,36 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Manage Employers",
+                HtmlOrText = new("Manage Employers"),
                 Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.Organisation.OrganisationName,
+                HtmlOrText = new(Model.Organisation.OrganisationName),
                 Href = Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = $"{formattedReportingYears} reporting year",
+                HtmlOrText = new($"{formattedReportingYears} reporting year"),
                 Href = Url.Action("ReportOverview", "ReportOverview", new { encryptedOrganisationId, reportingYear = Model.ReportingYear})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = $"Discard {yourChangesOrYourDraftReport}"
+                HtmlOrText = new($"Discard {yourChangesOrYourDraftReport}")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
         @{ await Html.RenderPartialAsync("../Components/StatusMessages/StatusMessages", new StatusMessagesViewModel()); }
-        @(await Html.GovUkErrorSummary(ViewData.ModelState))
+        @await Html.GovUkErrorSummaryIfNeeded()
         
         <form method="post" action="@Url.Action("ReportDiscardDraftPost", "ReportDiscardDraft", new { encryptedOrganisationId, reportingYear = Model.ReportingYear})">
             @(Html.AntiForgeryToken())
@@ -68,10 +62,10 @@
                     Are you sure you want to discard your draft report?
                 </p>
 
-                @(await Html.GovUkButton(new ButtonViewModel
+                @(await Html.GovUkButton(new()
                 {
-                    Text = Model.IsEditingSubmittedReturn ? "Discard your changes" : "Discard your draft report",
-                    Classes = "govuk-!-margin-bottom-6"
+                    HtmlOrText = new(Model.IsEditingSubmittedReturn ? "Discard your changes" : "Discard your draft report"),
+                    Classes = ["govuk-!-margin-bottom-6"]
                 }))
             </fieldset>
         </form>
