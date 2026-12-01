@@ -1,5 +1,4 @@
-﻿@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+﻿@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Admin.AdminImpersonateUserViewModel
 
 @{
@@ -7,25 +6,20 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-{
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Impersonate User"
+                HtmlOrText = new("Impersonate User")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
@@ -34,7 +28,7 @@
         {
             @Html.AntiForgeryToken()
 
-            @(await Html.GovUkErrorSummary(ViewData.ModelState))
+            @await Html.GovUkErrorSummaryIfNeeded()
 
             <span class="govuk-caption-xl">Administration</span>
             <h1 class="govuk-heading-xl">Impersonate user</h1>
@@ -44,22 +38,25 @@
 
             @(await Html.GovUkTextInputFor(
                 m => m.EmailAddress,
-                labelOptions: new LabelViewModel
+                new()
                 {
-                    Text = "Email address",
-                    Classes = "govuk-label--m"
-                },
-                formGroupOptions: new FormGroupViewModel
-                {
-                    Classes = "govuk-!-margin-top-6"
+                    Label = new()
+                    {
+                        HtmlOrText = new("Email address"),
+                        Classes = ["govuk-label--m"]
+                    },
+                    FormGroup = new()
+                    {
+                        Classes = ["govuk-!-margin-top-6"]
+                    }
                 }
-                ))
+            ))
 
             <fieldset class="govuk-fieldset">
                 <div class="govuk-form-group">
-                    @(await Html.GovUkButton(new ButtonViewModel
+                    @(await Html.GovUkButton(new()
                     {
-                        Text = "Impersonate",
+                        HtmlOrText = new("Impersonate"),
                         PreventDoubleClick = true
                     }))
                 </div>
