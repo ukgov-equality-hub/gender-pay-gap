@@ -1,5 +1,4 @@
-﻿@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+﻿@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Login.LoginViewModel
 @{
     ViewBag.Title = "Login - Gender pay gap service";
@@ -10,7 +9,7 @@
 
         <h1 class="govuk-heading-xl">Sign in</h1>
         
-        @(await Html.GovUkErrorSummary(ViewData.ModelState))
+        @await Html.GovUkErrorSummaryIfNeeded()
         
         <p class="govuk-body">
             If you have a user account, enter your email address and password. After
@@ -32,26 +31,32 @@
 
             @(await Html.GovUkTextInputFor(
                 m => m.EmailAddress,
-                type: "email",
-                labelOptions: new LabelViewModel { Text = "Email address" },
-                classes: "govuk-input--width-20",
-                formGroupOptions: new FormGroupViewModel { Classes = "govuk-!-margin-bottom-3" },
-                autocomplete: "email",
-                spellcheck: false
-                ))
+                new()
+                {
+                    Type = "email",
+                    Label = new() { HtmlOrText = new("Email address") },
+                    Classes = ["govuk-input--width-20"],
+                    FormGroup = new() { Classes = ["govuk-!-margin-bottom-3"] },
+                    Autocomplete = "email",
+                    Spellcheck = false
+                }
+            ))
             
             @(await Html.GovUkTextInputFor(
                 m => m.Password,
-                type: "password",
-                labelOptions: new LabelViewModel { Text = "Password" },
-                classes: "govuk-input--width-20",
-                autocomplete: "current-password"
-                ))
+                new()
+                {
+                    Type = "password",
+                    Label = new() { HtmlOrText = new("Password") },
+                    Classes = ["govuk-input--width-20"],
+                    Autocomplete = "current-password"
+                }
+            ))
             
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Sign in",
-                Classes = "govuk-!-margin-bottom-4"
+                HtmlOrText = new("Sign in"),
+                Classes = ["govuk-!-margin-bottom-4"]
             }))
 
         </form>
