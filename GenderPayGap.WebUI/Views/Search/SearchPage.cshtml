@@ -1,7 +1,6 @@
 @using GenderPayGap.Core
 @using GenderPayGap.Core.Helpers
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @model GenderPayGap.WebUI.Models.Search.SearchPageViewModel
 
@@ -10,25 +9,20 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Homepage",
+                HtmlOrText = new("Homepage"),
                 Href = Url.Action("Index", "Homepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Search and compare",
+                HtmlOrText = new("Search and compare")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <partial name="../ViewReports/ComparisonBasketNew"/>
@@ -100,27 +94,35 @@
             </summary>
             <div class="govuk-details__text govuk-!-padding-top-0 govuk-!-padding-bottom-0">
                 @{
-                    OrganisationSizes[] allOrganisationSizes = (OrganisationSizes[]) Enum.GetValues(typeof(OrganisationSizes));
+                    OrganisationSizes[] organisationSizes = Enum.GetValues<OrganisationSizes>()
+                        .Where(organisationSize => organisationSize != OrganisationSizes.NotProvided)
+                        .ToArray();
                 }
                 @await Html.GovUkCheckboxesFor(
                     m => m.EmployerSize,
-                    labelOptions: allOrganisationSizes.ToDictionary(
-                        orgSize => orgSize,
-                        orgSize => new LabelViewModel
-                        {
-                            Text = orgSize.GetDisplayName()
-                        }
-                        ),
-                    classOptions: new Dictionary<OrganisationSizes, string> {{OrganisationSizes.NotProvided, "gpg-search-page--filter-employerSize--not-provided"}},
-                    fieldsetOptions: new FieldsetViewModel
+                    new()
                     {
-                        Classes = "gpg-search-page--filter--fieldset",
-                        Legend = new LegendViewModel
+                        Fieldset = new()
                         {
-                            Text = "Employer size",
-                            Classes = "govuk-visually-hidden"
+                            Classes = ["gpg-search-page--filter--fieldset"],
+                            Legend = new()
+                            {
+                                HtmlOrText = new("Employer size"),
+                                Classes = ["govuk-visually-hidden"]
+                            }
                         }
-                    }
+                    },
+                    checkboxItemViewModels: organisationSizes.ToDictionary(
+                        orgSize => orgSize,
+                        orgSize => new CheckboxItemViewModel
+                        {
+                            Label = new()
+                            {
+                                HtmlOrText = new(orgSize.GetDisplayName())
+                            }
+                        }
+                    ),
+                    overrideEnumValues: organisationSizes
                 )
             </div>
         </details>        
@@ -140,21 +142,28 @@
             <div class="govuk-details__text govuk-!-padding-top-0 govuk-!-padding-bottom-0">
                 @await Html.GovUkCheckboxesFromStringsFor(
                     m => m.Sector,
-                    checkboxOptions: Model.PossibleSectors.OrderBy(sicSection => sicSection.Description).ToDictionary(
-                        sicSection => sicSection.SicSectionId,
-                        sicSection => new LabelViewModel
-                        {
-                            Text = sicSection.Description
-                        }
-                        ),
-                    fieldsetOptions: new FieldsetViewModel
+                    new()
                     {
-                        Classes = "gpg-search-page--filter--fieldset",
-                        Legend = new LegendViewModel
+                        Fieldset = new()
                         {
-                            Text = "Sector",
-                            Classes = "govuk-visually-hidden"
-                        }
+                            Classes = ["gpg-search-page--filter--fieldset"],
+                            Legend = new()
+                            {
+                                HtmlOrText = new("Sector"),
+                                Classes = ["govuk-visually-hidden"]
+                            }
+                        },
+                        CheckboxItems = Model.PossibleSectors
+                            .OrderBy(sicSection => sicSection.Description)
+                            .Select(sicSection => new CheckboxItemViewModel
+                            {
+                                Value = sicSection.SicSectionId,
+                                Label = new()
+                                {
+                                    HtmlOrText = new(sicSection.Description)
+                                }
+                            })
+                            .ToList()
                     }
                 )
             </div>
@@ -175,21 +184,27 @@
             <div class="govuk-details__text govuk-!-padding-top-0 govuk-!-padding-bottom-0">
                 @await Html.GovUkCheckboxesFromStringsFor(
                     m => m.ReportedLateYear,
-                    checkboxOptions: Model.PossibleReportedLateYears.ToDictionary(
-                        year => year.ToString(),
-                        year => new LabelViewModel
-                        {
-                            Text = ReportingYearsHelper.FormatYearAsReportingPeriod(year)
-                        }
-                        ),
-                    fieldsetOptions: new FieldsetViewModel
+                    new()
                     {
-                        Classes = "gpg-search-page--filter--fieldset",
-                        Legend = new LegendViewModel
+                        Fieldset = new()
                         {
-                            Text = "Years where the employer has reported late",
-                            Classes = "govuk-visually-hidden"
-                        }
+                            Classes = ["gpg-search-page--filter--fieldset"],
+                            Legend = new()
+                            {
+                                HtmlOrText = new("Years where the employer has reported late"),
+                                Classes = ["govuk-visually-hidden"]
+                            }
+                        },
+                        CheckboxItems = Model.PossibleReportedLateYears
+                            .Select(year => new CheckboxItemViewModel
+                            {
+                                Value = year.ToString(),
+                                Label = new()
+                                {
+                                    HtmlOrText = new(ReportingYearsHelper.FormatYearAsReportingPeriod(year))
+                                }
+                            })
+                            .ToList()
                     }
                 )
             </div>
