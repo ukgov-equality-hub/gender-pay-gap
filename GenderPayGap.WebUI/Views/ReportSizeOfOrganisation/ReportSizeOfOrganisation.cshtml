@@ -1,7 +1,6 @@
 ﻿@using GenderPayGap.Core.Helpers
 @using GenderPayGap.WebUI.Views.Components.StatusMessages
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Report.ReportSizeOfOrganisationViewModel
 
 @{
@@ -16,35 +15,30 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Manage Employers",
+                HtmlOrText = new("Manage Employers"),
                 Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.Organisation.OrganisationName,
+                HtmlOrText = new(Model.Organisation.OrganisationName),
                 Href = Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = $"{formattedReportingYears} Reporting year",
+                HtmlOrText = new($"{formattedReportingYears} Reporting year"),
                 Href = Url.Action("ReportOverview", "ReportOverview", new { encryptedOrganisationId, reportingYear = Model.ReportingYear})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Number of employees"
+                HtmlOrText = new("Number of employees")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <form method="post" action="@Url.Action("ReportSizeOfOrganisationPost", "ReportSizeOfOrganisation", new { encryptedOrganisationId, reportingYear = Model.ReportingYear})">
@@ -53,7 +47,7 @@
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds">
             @{ await Html.RenderPartialAsync("../Components/StatusMessages/StatusMessages", new StatusMessagesViewModel()); }
-            @(await Html.GovUkErrorSummary(ViewData.ModelState))
+            @await Html.GovUkErrorSummaryIfNeeded()
             @Html.HiddenFor(m => m.IsEditingForTheFirstTime)
             
             <h1 class="govuk-heading-xl govuk-!-margin-bottom-6">
@@ -72,7 +66,7 @@
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds">
             <fieldset class="govuk-fieldset">
-                @(await Html.GovUkRadiosFor(m => m.SizeOfOrganisation))
+                @(await Html.GovUkRadiosFor(m => m.SizeOfOrganisation, new()))
 
                 <div class="govuk-inset-text">
                     You can read more about
@@ -82,10 +76,10 @@
                 </div>
             </fieldset>
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Save and continue",
-                Classes = "govuk-!-margin-bottom-6"
+                HtmlOrText = new("Save and continue"),
+                Classes = ["govuk-!-margin-bottom-6"]
             }))
 
             <p class="govuk-body">

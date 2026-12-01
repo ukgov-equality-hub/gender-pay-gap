@@ -1,6 +1,6 @@
 ﻿using GenderPayGap.Core;
 using GenderPayGap.Database;
-using GovUkDesignSystem.Attributes;
+using GovUkDesignSystemDotNet;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace GenderPayGap.WebUI.Models.Report
@@ -80,9 +80,9 @@ namespace GenderPayGap.WebUI.Models.Report
         Employees250To499,
         [GovUkRadioCheckboxLabelText(Text = "500 to 999")]
         Employees500To999,
-        [GovUkRadioCheckboxLabelText(Text = "1000 to 4999")]
+        [GovUkRadioCheckboxLabelText(Text = "1,000 to 4,999")]
         Employees1000To4999,
-        [GovUkRadioCheckboxLabelText(Text = "5000 to 19,999")]
+        [GovUkRadioCheckboxLabelText(Text = "5,000 to 19,999")]
         Employees5000To19999,
         [GovUkRadioCheckboxLabelText(Text = "20,000 or more")]
         Employees20000OrMore
