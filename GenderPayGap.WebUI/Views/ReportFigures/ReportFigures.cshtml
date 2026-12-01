@@ -1,7 +1,6 @@
 ﻿@using GenderPayGap.Core.Helpers
 @using GenderPayGap.WebUI.Views.Components.StatusMessages
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @model GenderPayGap.WebUI.Models.Report.ReportFiguresViewModel
 
@@ -17,42 +16,37 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Manage Employers",
+                HtmlOrText = new("Manage Employers"),
                 Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.Organisation.OrganisationName,
+                HtmlOrText = new(Model.Organisation.OrganisationName),
                 Href = Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = $"{formattedReportingYears} Reporting year",
+                HtmlOrText = new($"{formattedReportingYears} Reporting year"),
                 Href = Url.Action("ReportOverview", "ReportOverview", new { encryptedOrganisationId, reportingYear = Model.ReportingYear})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Figures"
+                HtmlOrText = new("Figures")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
         
         @{ await Html.RenderPartialAsync("../Components/StatusMessages/StatusMessages", new StatusMessagesViewModel()); }
-        @(await Html.GovUkErrorSummary(ViewData.ModelState))
+        @await Html.GovUkErrorSummaryIfNeeded()
 
         <h1 class="govuk-heading-xl">
             Enter gender pay gap data
@@ -85,81 +79,82 @@
                     <h3 class="govuk-heading-s">Gender pay gap</h3>
                     <p class="govuk-caption-m">If women in your organisation are paid more than men, enter a negative percentage figure – for example -12%.</p>
                 </legend>
-                
+
                 @if (ReportingYearsHelper.IsReportingYearWithFurloughScheme(Model.ReportingYear))
                 {
                     @await Html.GovUkCheckboxItemFor(
                         m => m.OptedOutOfReportingPayQuarters,
-                        new LabelViewModel
+                        new CheckboxItemViewModel
                         {
-                            Text = "If any employees go on reduced pay as a result of the Coronavirus Job Retention Scheme "
-                                   + "(furlough), they would no longer count as 'full-pay relevant employees'. "
-                                   + "If your organisation had three or fewer full-pay relevant employees on the "
-                                   + "snapshot date, you can opt-out of providing quarter data by checking this box."
-                        },
-                        null,
-                        null,
-                        false,
-                        "showOrHidePayQuarters();"
+                            Id = nameof(Model.OptedOutOfReportingPayQuarters),
+                            Label = new()
+                            {
+                                HtmlOrText = new("If any employees go on reduced pay as a result of the Coronavirus Job Retention Scheme "
+                                                 + "(furlough), they would no longer count as 'full-pay relevant employees'. "
+                                                 + "If your organisation had three or fewer full-pay relevant employees on the "
+                                                 + "snapshot date, you can opt-out of providing quarter data by checking this box.")
+                            },
+                            Attributes = new Dictionary<string, string>
+                            {
+                                { "onchange", "showOrHidePayQuarters();" }
+                            }
+                        }
                         )
                 }
 
                 @{
                     string payQuartersDisplay = Model.OptedOutOfReportingPayQuarters ? "none" : "block";
-                    Func<object, object> percentageText = @<text>
-                                                              <span class="govuk-label govuk-!-margin-left-1 govuk-!-display-inline">%</span>
-                                                           </text>;
 
                     @(await Html.GovUkTextInputFor(
                         m => m.DiffMeanHourlyPayPercent,
-                        new LabelViewModel
+                        new()
                         {
-                            Html = @<text>
-                                       Enter the <span class="govuk-!-font-weight-bold">mean (average)</span> gender pay gap for hourly pay
-                                    </text>
-                        },
-                        classes: "govuk-input--width-10",
-                        textInputAppendix: new TextInputAppendixViewModel
-                        {
-                            Html = percentageText
+                            Label = new()
+                            {
+                                HtmlOrText = new(@<text>
+                                    Enter the <span class="govuk-!-font-weight-bold">mean (average)</span> gender pay gap for hourly pay
+                                </text>)
+                            },
+                            Classes = ["govuk-input--width-10"],
+                            Suffix = new() { HtmlOrText = new("%") }
                         }
-                        ))
+                    ))
 
                     @(await Html.GovUkTextInputFor(
                         m => m.DiffMedianHourlyPercent,
-                        new LabelViewModel
+                        new()
                         {
-                            Html = @<text>
-                                       Enter the <span class="govuk-!-font-weight-bold">median</span> gender pay gap for hourly pay
-                                    </text>
-                        },
-                        classes: "govuk-input--width-10",
-                        textInputAppendix: new TextInputAppendixViewModel
-                        {
-                            Html = percentageText
+                            Label = new()
+                            {
+                                HtmlOrText = new(@<text>
+                                    Enter the <span class="govuk-!-font-weight-bold">median</span> gender pay gap for hourly pay
+                                </text>)
+                            },
+                            Classes = ["govuk-input--width-10"],
+                            Suffix = new() { HtmlOrText = new("%") }
                         }
-                        ))
+                    ))
 
                     <div id="PayQuarters" style="display: @payQuartersDisplay">
                         <h3 class="govuk-heading-s">Upper hourly pay quarter</h3>
                         
                         @(await Html.GovUkTextInputFor(
-                               m => m.FemaleUpperPayBand,
-                               new LabelViewModel {Text = "Women"},
-                               classes: "govuk-input--width-10",
-                            textInputAppendix: new TextInputAppendixViewModel
+                            m => m.FemaleUpperPayBand,
+                            new()
                             {
-                                Html = percentageText
+                                Label = new() { HtmlOrText = new("Women") },
+                                Classes = ["govuk-input--width-10"],
+                                Suffix = new() { HtmlOrText = new("%") }
                             }
                             ))
                         
                         @(await Html.GovUkTextInputFor(
                             m => m.MaleUpperPayBand,
-                            new LabelViewModel {Text = "Men"},
-                            classes: "govuk-input--width-10",
-                            textInputAppendix: new TextInputAppendixViewModel
+                            new()
                             {
-                                Html = percentageText
+                                Label = new() { HtmlOrText = new("Men") },
+                                Classes = ["govuk-input--width-10"],
+                                Suffix = new() { HtmlOrText = new("%") }
                             }
                             ))
                         
@@ -167,21 +162,21 @@
                         
                         @(await Html.GovUkTextInputFor(
                             m => m.FemaleUpperMiddlePayBand,
-                            new LabelViewModel {Text = "Women"},
-                            classes: "govuk-input--width-10",
-                            textInputAppendix: new TextInputAppendixViewModel
+                            new()
                             {
-                                Html = percentageText
+                                Label = new() { HtmlOrText = new("Women") },
+                                Classes = ["govuk-input--width-10"],
+                                Suffix = new() { HtmlOrText = new("%") }
                             }
                             ))
                         
                         @(await Html.GovUkTextInputFor(
                             m => m.MaleUpperMiddlePayBand,
-                            new LabelViewModel {Text = "Men"},
-                            classes: "govuk-input--width-10",
-                            textInputAppendix: new TextInputAppendixViewModel
+                            new()
                             {
-                                Html = percentageText
+                                Label = new() { HtmlOrText = new("Men") },
+                                Classes = ["govuk-input--width-10"],
+                                Suffix = new() { HtmlOrText = new("%") }
                             }
                             ))
                         
@@ -189,21 +184,21 @@
 
                         @(await Html.GovUkTextInputFor(
                             m => m.FemaleLowerMiddlePayBand,
-                            new LabelViewModel {Text = "Women"},
-                            classes: "govuk-input--width-10",
-                            textInputAppendix: new TextInputAppendixViewModel
+                            new()
                             {
-                                Html = percentageText
+                                Label = new() { HtmlOrText = new("Women") },
+                                Classes = ["govuk-input--width-10"],
+                                Suffix = new() { HtmlOrText = new("%") }
                             }
                             ))
                         
                         @(await Html.GovUkTextInputFor(
                             m => m.MaleLowerMiddlePayBand,
-                            new LabelViewModel {Text = "Men"},
-                            classes: "govuk-input--width-10",
-                            textInputAppendix: new TextInputAppendixViewModel
+                            new()
                             {
-                                Html = percentageText
+                                Label = new() { HtmlOrText = new("Men") },
+                                Classes = ["govuk-input--width-10"],
+                                Suffix = new() { HtmlOrText = new("%") }
                             }
                             ))
                         
@@ -211,21 +206,21 @@
 
                         @(await Html.GovUkTextInputFor(
                             m => m.FemaleLowerPayBand,
-                            new LabelViewModel {Text = "Women"},
-                            classes: "govuk-input--width-10",
-                            textInputAppendix: new TextInputAppendixViewModel
+                            new()
                             {
-                                Html = percentageText
+                                Label = new() { HtmlOrText = new("Women") },
+                                Classes = ["govuk-input--width-10"],
+                                Suffix = new() { HtmlOrText = new("%") }
                             }
                             ))
                         
                         @(await Html.GovUkTextInputFor(
                             m => m.MaleLowerPayBand,
-                            new LabelViewModel {Text = "Men"},
-                            classes: "govuk-input--width-10",
-                            textInputAppendix: new TextInputAppendixViewModel
+                            new()
                             {
-                                Html = percentageText
+                                Label = new() { HtmlOrText = new("Men") },
+                                Classes = ["govuk-input--width-10"],
+                                Suffix = new() { HtmlOrText = new("%") }
                             }
                             ))
                         
@@ -242,52 +237,52 @@
                 
                 @(await Html.GovUkTextInputFor(
                     m => m.DiffMeanBonusPercent,
-                    new LabelViewModel
+                    new()
                     {
-                        Html = @<text>
-                                   Enter the <span class="govuk-!-font-weight-bold">mean (average)</span> gender pay gap for bonus pay
-                                </text>
-                    },
-                    classes: "govuk-input--width-10",
-                    textInputAppendix: new TextInputAppendixViewModel
-                    {
-                        Html = percentageText
+                        Label = new()
+                        {
+                            HtmlOrText = new(@<text>
+                                Enter the <span class="govuk-!-font-weight-bold">mean (average)</span> gender pay gap for bonus pay
+                            </text>)
+                        },
+                        Classes = ["govuk-input--width-10"],
+                        Suffix = new() { HtmlOrText = new("%") }
                     }
-                    ))
+                ))
                 @(await Html.GovUkTextInputFor(
                     m => m.DiffMedianBonusPercent,
-                    new LabelViewModel
+                    new()
                     {
-                        Html = @<text>
-                                   Enter the <span class="govuk-!-font-weight-bold">median</span> gender pay gap for bonus pay
-                                </text>
-                    },
-                    classes: "govuk-input--width-10 govuk-!-margin-bottom-3",
-                    textInputAppendix: new TextInputAppendixViewModel
-                    {
-                        Html = percentageText
+                        Label = new()
+                        {
+                            HtmlOrText = new(@<text>
+                                Enter the <span class="govuk-!-font-weight-bold">median</span> gender pay gap for bonus pay
+                            </text>)
+                        },
+                        Classes = ["govuk-input--width-10", "govuk-!-margin-bottom-3"],
+                        Suffix = new() { HtmlOrText = new("%") }
                     }
-                    ))
+                ))
                 
                 <h3 class="govuk-heading-s">Percentage who received bonus pay</h3>
                 
                 @(await Html.GovUkTextInputFor(
-                            m => m.FemaleBonusPayPercent,
-                            new LabelViewModel {Text = "Women"},
-                            classes: "govuk-input--width-10",
-                            textInputAppendix: new TextInputAppendixViewModel
-                            {
-                                Html = percentageText
-                            }
-                            ))
+                    m => m.FemaleBonusPayPercent,
+                    new()
+                    {
+                        Label = new() { HtmlOrText = new("Women") },
+                        Classes = ["govuk-input--width-10"],
+                        Suffix = new() { HtmlOrText = new("%") }
+                    }
+                ))
                 
                 @(await Html.GovUkTextInputFor(
                     m => m.MaleBonusPayPercent,
-                    new LabelViewModel {Text = "Men"},
-                    classes: "govuk-input--width-10",
-                    textInputAppendix: new TextInputAppendixViewModel
+                    new()
                     {
-                        Html = percentageText
+                        Label = new() { HtmlOrText = new("Men") },
+                        Classes = ["govuk-input--width-10"],
+                        Suffix = new() { HtmlOrText = new("%") }
                     }
                     ))
             </fieldset>
@@ -297,10 +292,10 @@
                 You will be able to review and edit before submitting your gender pay gap information.
             </p>
         
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Save and continue",
-                Classes = "govuk-!-margin-bottom-6 govuk-!-margin-top-4"
+                HtmlOrText = new("Save and continue"),
+                Classes = ["govuk-!-margin-bottom-6", "govuk-!-margin-top-4"]
             }))
 
             <p class="govuk-body">
