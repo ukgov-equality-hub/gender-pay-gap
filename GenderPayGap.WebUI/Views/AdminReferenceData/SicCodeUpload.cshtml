@@ -1,36 +1,30 @@
 ﻿@using GenderPayGap.WebUI.Models.Admin
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Admin.AdminFileUploadViewModel
 @{
     ViewBag.Title = "Upload new SIC codes - Reference Data - Administration - Gender pay gap service";
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Reference Data",
+                HtmlOrText = new("Reference Data"),
                 Href = Url.Action("ReferenceData", "AdminReferenceData")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "SIC codes"
+                HtmlOrText = new("SIC codes")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
@@ -41,10 +35,7 @@
             Update SIC codes
         </h1>
 
-        @(await Html.GovUkErrorSummary(ViewData.ModelState, new[]
-        {
-            nameof(AdminFileUploadViewModel.File),
-        }))
+        @await Html.GovUkErrorSummaryIfNeeded()
 
         <h2 class="govuk-heading-m">How to use this page</h2>
 
@@ -78,21 +69,22 @@
         <form method="post" enctype="multipart/form-data" action="@Url.Action("SicCodeUploadPost", "AdminReferenceData")">
             @(Html.AntiForgeryToken())
 
-            @(await Html.GovUkFileUploadFor(m => m.File,
-                labelOptions: new LabelViewModel
+            @(await Html.GovUkFileUploadFor(
+                m => m.File,
+                new()
                 {
-                    Text = "Upload a CSV file",
-                },
-                formGroupOptions: new FormGroupViewModel
-                {
-                    Classes = "govuk-!-margin-top-4"
+                    Label = new() { HtmlOrText = new("Upload a CSV file") },
+                    FormGroup = new()
+                    {
+                        Classes = ["govuk-!-margin-top-4"]
+                    }
                 }
-                ))
+            ))
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Upload file and review changes",
-                Classes = "govuk-!-margin-bottom-4"
+                HtmlOrText = new("Upload file and review changes"),
+                Classes = ["govuk-!-margin-bottom-4"]
             }))
 
             <p class="govuk-body">
