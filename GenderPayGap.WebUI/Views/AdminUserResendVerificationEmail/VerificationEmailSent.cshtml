@@ -1,5 +1,4 @@
-﻿@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+﻿@using GovUkDesignSystemDotNet
 @model GenderPayGap.Database.User
 
 @{
@@ -7,30 +6,25 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-{
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.Fullname,
+                HtmlOrText = new(Model.Fullname),
                 Href = Url.Action("ViewUser", "AdminViewUser", new {id = Model.UserId})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Re-send verification email"
+                HtmlOrText = new("Re-send verification email")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
