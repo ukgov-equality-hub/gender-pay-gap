@@ -189,9 +189,7 @@
                     new ReportOverviewSectionRowViewModel
                     {
                         Title = @<text>@(Model.ResponsiblePersonFirstName) @(Model.ResponsiblePersonLastName)<br/>@(Model.ResponsiblePersonJobTitle)</text>,
-                        RightValue = Model.PersonResponsibleNotProvided() ? 
-                            await Html.GovUkHtmlText(new HtmlText(null, "Not Provided"))
-                            : await Html.GovUkHtmlText(new HtmlText(null, ""))
+                        RightValue = Model.PersonResponsibleNotProvided() ? "Not Provided" : ""
                     }
                 }
             };
@@ -209,9 +207,7 @@
                     new ReportOverviewSectionRowViewModel
                     {
                         Title = @<text>Number of employees used to establish your headcount for gender pay gap reporting, on your snapshot date</text>,
-                        RightValue = !Model.SizeOfOrganisation.HasValue ? 
-                            await Html.GovUkHtmlText(new HtmlText(null, "Not Provided" ))
-                            : await Html.GovUkHtmlText(new HtmlText(null, Model.SizeOfOrganisation.Value.GetDisplayName()))
+                        RightValue = !Model.SizeOfOrganisation.HasValue ? "Not Provided" : Model.SizeOfOrganisation.Value.GetDisplayName()
                     }
                 }
             };
@@ -229,9 +225,7 @@
                     new ReportOverviewSectionRowViewModel
                     {
                         Title = @<a class="govuk-link" href="@(Model.LinkToOrganisationWebsite)">@(Model.LinkToOrganisationWebsite)</a>,
-                        RightValue = Model.LinkToOrganisationWebsite == null ? 
-                            await Html.GovUkHtmlText(new HtmlText(null, "Not Provided"))
-                            : await Html.GovUkHtmlText(new HtmlText(null, ""))
+                        RightValue = Model.LinkToOrganisationWebsite == null ? "Not Provided" : ""
                     }
                 }
             };

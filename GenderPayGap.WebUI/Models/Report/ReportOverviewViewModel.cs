@@ -3,8 +3,7 @@ using System.Linq.Expressions;
 using GenderPayGap.Core;
 using GenderPayGap.Core.Helpers;
 using GenderPayGap.Database;
-using GovUkDesignSystem;
-using GovUkDesignSystem.GovUkDesignSystemComponents.SubComponents;
+using GovUkDesignSystemDotNet;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -104,41 +103,34 @@ namespace GenderPayGap.WebUI.Models.Report
         
         public bool OptedOutOfReportingPayQuarters { get; set; }
 
-        public IHtmlContent GetPayQuarterValue(
+        public string GetPayQuarterValue(
             IHtmlHelper<ReportOverviewViewModel> htmlHelper,
             Expression<Func<ReportOverviewViewModel, decimal?>> propertyLambdaExpression)
         {
-            IHtmlContent notApplicableContent = htmlHelper.GovUkHtmlText(new HtmlText(null, "Not applicable")).Result;
-
             return OptedOutOfReportingPayQuarters
-                ? notApplicableContent
+                ? "Not applicable"
                 : GetPercentageValue(htmlHelper, propertyLambdaExpression);
         }
 
-        public IHtmlContent GetMeanOrMedianValue(
+        public string GetMeanOrMedianValue(
             IHtmlHelper<ReportOverviewViewModel> htmlHelper,
             Expression<Func<ReportOverviewViewModel, decimal?>> propertyLambdaExpression)
         {
-            IHtmlContent notApplicableContent = htmlHelper.GovUkHtmlText(new HtmlText(null, "Not applicable")).Result;
-            
             return MaleBonusPayPercent == 0
-                ? notApplicableContent
+                ? "Not applicable"
                 : GetPercentageValue(htmlHelper, propertyLambdaExpression);
         }
 
-        public IHtmlContent GetPercentageValue(
+        public string GetPercentageValue(
             IHtmlHelper<ReportOverviewViewModel> htmlHelper,
             Expression<Func<ReportOverviewViewModel, decimal?>> propertyLambdaExpression)
         {
-            IHtmlContent notProvidedContent = htmlHelper.GovUkHtmlText(new HtmlText(null, "Not Provided")).Result;
-            IHtmlContent defaultHtmlContent = htmlHelper.GovUkHtmlTextFor(propertyLambdaExpression, "%").Result;
-            
             Func<ReportOverviewViewModel, decimal?> compiledExpression = propertyLambdaExpression.Compile();
             decimal? value = compiledExpression(this);
 
             return value == null
-                ? notProvidedContent
-                : defaultHtmlContent;
+                ? "Not Provided"
+                : htmlHelper.ValueFor(propertyLambdaExpression) + "%";
         }
         
         public bool PersonResponsibleNotProvided()
