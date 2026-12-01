@@ -1,8 +1,7 @@
 @using GenderPayGap.Core
 @using GenderPayGap.Core.Helpers
 @using GenderPayGap.WebUI.Helpers
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @model GenderPayGap.Database.Return
 
@@ -13,31 +12,30 @@
 
 @section BeforeMain {
     @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+        List<CrumbViewModel> crumbs = [
+            new()
             {
-                Text = "Homepage",
+                HtmlOrText = new("Homepage"),
                 Href = Url.Action("Index", "Homepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Search and compare",
+                HtmlOrText = new("Search and compare"),
                 Href = Url.Action("SearchPage", "Search")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.Organisation.OrganisationName,
+                HtmlOrText = new(Model.Organisation.OrganisationName),
                 Href = Url.Action("Employer", "ViewReports", new { organisationId = Model.Organisation.OrganisationId })
             },
-            new CrumbViewModel
+            new()
             {
-                Text = $"Gender pay gap report for {reportingYearFormatted}"
+                HtmlOrText = new($"Gender pay gap report for {reportingYearFormatted}")
             }
-        };
+        ];
     }
 
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
+    @(await Html.GovUkBreadcrumbs(new()
     {
         Crumbs = crumbs
     }))
