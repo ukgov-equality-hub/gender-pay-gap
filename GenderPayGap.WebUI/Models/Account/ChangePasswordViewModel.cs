@@ -1,5 +1,5 @@
 using GenderPayGap.WebUI.Models.ValidationAttributes;
-using GovUkDesignSystem.Attributes.ValidationAttributes;
+using GovUkDesignSystemDotNet;
 
 namespace GenderPayGap.WebUI.Models.Account
 {
