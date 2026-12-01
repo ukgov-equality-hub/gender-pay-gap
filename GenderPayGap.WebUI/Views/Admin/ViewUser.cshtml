@@ -1,8 +1,7 @@
 @using GenderPayGap.Core
 @using GenderPayGap.Database
 @using GenderPayGap.WebUI.Helpers
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @model GenderPayGap.Database.User
 
@@ -13,9 +12,9 @@
 @section BeforeMain {
     @{
         var crumbs = new List<CrumbViewModel>();
-        crumbs.Add(new CrumbViewModel
+        crumbs.Add(new()
         {
-            Text = "Admin",
+            HtmlOrText = new("Admin"),
             Href = Url.Action("AdminHomePage", "AdminHomepage")
         });
 
@@ -24,20 +23,20 @@
 
         if (referrer != null && referrer.AbsoluteUri.StartsWith(searchPageUrl))
         {
-            crumbs.Add(new CrumbViewModel
+            crumbs.Add(new()
             {
-                Text = "Search results",
+                HtmlOrText = new("Search results"),
                 Href = "javascript:window.history.back();"
             });
         }
 
-        crumbs.Add(new CrumbViewModel
+        crumbs.Add(new()
         {
-            Text = Model.Fullname
+            HtmlOrText = new(Model.Fullname)
         });
     }
 
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
+    @(await Html.GovUkBreadcrumbs(new()
     {
         Crumbs = crumbs
     }))
