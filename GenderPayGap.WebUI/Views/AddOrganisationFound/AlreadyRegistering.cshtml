@@ -1,8 +1,7 @@
 ﻿@using GenderPayGap.Core
 @using GenderPayGap.Database
 @using GenderPayGap.WebUI.Services
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.AddOrganisation.AddOrganisationAlreadyRegisteringViewModel
 @{
     UserOrganisation userOrg = Model.ExistingUserOrganisation;
@@ -16,7 +15,7 @@
 @section BeforeMain {
     @await Html.GovUkBackLink(new BackLinkViewModel
     {
-        Text = "Back",
+        HtmlOrText = new("Back"),
         Href = Url.Action("Search", "AddOrganisationSearch",
             new
             {
