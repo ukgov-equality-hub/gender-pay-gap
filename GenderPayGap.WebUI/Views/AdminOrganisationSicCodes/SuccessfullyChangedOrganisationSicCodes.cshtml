@@ -1,5 +1,4 @@
-﻿@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+﻿@using GovUkDesignSystemDotNet
 @model GenderPayGap.Database.Organisation
 
 @{
@@ -7,36 +6,30 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>();
-        crumbs.Add(new CrumbViewModel
-        {
-            Text = "Admin",
-            Href = Url.Action("AdminHomePage", "AdminHomepage")
-        });
-
-        crumbs.Add(new CrumbViewModel
-        {
-            Text = Model.OrganisationName,
-            Href = Url.Action("ViewOrganisation", "AdminViewOrganisation", new { id = Model.OrganisationId })
-        });
-
-        crumbs.Add(new CrumbViewModel
-        {
-            Text = "SIC codes history",
-            Href = Url.Action("ViewSicCodesHistory", "AdminOrganisationSicCodes", new { id = Model.OrganisationId })
-        });
-
-        crumbs.Add(new CrumbViewModel
-        {
-            Text = "Change SIC codes"
-        });
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
+    @await Html.GovUkBreadcrumbs(new()
     {
-        Crumbs = crumbs
-    }))
+        Crumbs = [
+            new()
+            {
+                HtmlOrText = new("Admin"),
+                Href = Url.Action("AdminHomePage", "AdminHomepage")
+            },
+            new()
+            {
+                HtmlOrText = new(Model.OrganisationName),
+                Href = Url.Action("ViewOrganisation", "AdminViewOrganisation", new { id = Model.OrganisationId })
+            },
+            new()
+            {
+                HtmlOrText = new("SIC codes history"),
+                Href = Url.Action("ViewSicCodesHistory", "AdminOrganisationSicCodes", new { id = Model.OrganisationId })
+            },
+            new()
+            {
+                HtmlOrText = new("Change SIC codes")
+            }
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
