@@ -1,30 +1,24 @@
-﻿@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+﻿@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Admin.AdminDataMigrationViewModel
 @{
     ViewBag.Title = "Data Migration - Administration - Gender pay gap service";
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Data Migration"
+                HtmlOrText = new("Data Migration")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
@@ -42,28 +36,55 @@
 
             @(await Html.GovUkTextInputFor(
                 m => m.Hostname,
-                labelOptions: new LabelViewModel { Text = "Hostname of remote server" },
-                classes: "govuk-input--width-20"
+                new()
+                {
+                    Label = new()
+                    {
+                        HtmlOrText = new("Hostname of remote server")
+                    },
+                    Classes = ["govuk-input--width-20"]
+                }
             ))
 
             @(await Html.GovUkTextInputFor(
                 m => m.BasicAuthUsername,
-                labelOptions: new LabelViewModel { Text = "HTTP Basic Auth username for remote server" },
-                formGroupOptions: new FormGroupViewModel{ Classes = "govuk-!-margin-bottom-2" },
-                classes: "govuk-input--width-10"
+                new()
+                {
+                    Label = new()
+                    {
+                        HtmlOrText = new("HTTP Basic Auth username for remote server")
+                    },
+                    FormGroup = new()
+                    {
+                        Classes = ["govuk-!-margin-bottom-2"]
+                    },
+                    Classes = ["govuk-input--width-10"]
+                }
             ))
             
             @(await Html.GovUkTextInputFor(
                 m => m.BasicAuthPassword,
-                type: "password",
-                labelOptions: new LabelViewModel { Text = "HTTP Basic Auth password for remote server" },
-                classes: "govuk-input--width-10"
+                new()
+                {
+                    Type = "password",
+                    Label = new()
+                    {
+                        HtmlOrText = new("HTTP Basic Auth password for remote server")
+                    },
+                    Classes = ["govuk-input--width-10"]
+                }
             ))
             
             @(await Html.GovUkTextInputFor(
                 m => m.Password,
-                type: "password",
-                labelOptions: new LabelViewModel { Text = "Data Migration Password" }
+                new()
+                {
+                    Type = "password",
+                    Label = new()
+                    {
+                        HtmlOrText = new("Data Migration Password")
+                    }
+                }
             ))
             
             <div class="govuk-panel govuk-panel--confirmation" id="firefoxWarning">
@@ -80,10 +101,10 @@
                 }
             </script>
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "REPLACE ALL DATA IN THE DATABASE WITH DATA FROM THE REMOTE SERVER",
-                Classes = "govuk-!-margin-bottom-4 govuk-button--warning"
+                HtmlOrText = new("REPLACE ALL DATA IN THE DATABASE WITH DATA FROM THE REMOTE SERVER"),
+                Classes = ["govuk-!-margin-bottom-4", "govuk-button--warning"]
             }))
 
             <p class="govuk-body">
