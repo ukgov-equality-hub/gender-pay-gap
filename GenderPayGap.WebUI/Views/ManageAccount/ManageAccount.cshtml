@@ -1,7 +1,6 @@
 ﻿@using GenderPayGap.WebUI.Helpers
 @using GenderPayGap.WebUI.Views.Components.StatusMessages
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Account.ManageAccountViewModel
 
 @{
@@ -15,20 +14,19 @@
     }
     else
     {
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+        List<CrumbViewModel> crumbs = [
+            new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Manage account"
+                HtmlOrText = new("Manage account")
             }
-        };
+        ];
 
-        @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
+        @(await Html.GovUkBreadcrumbs(new()
         {
             Crumbs = crumbs
         }))
