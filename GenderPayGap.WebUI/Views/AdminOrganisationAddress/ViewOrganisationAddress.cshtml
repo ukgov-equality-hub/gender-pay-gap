@@ -1,7 +1,6 @@
 ﻿@using GenderPayGap.Database
 @using GenderPayGap.WebUI.Helpers
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.Database.Organisation
 
 @{
@@ -9,30 +8,25 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.OrganisationName,
+                HtmlOrText = new(Model.OrganisationName),
                 Href = Url.Action("ViewOrganisation", "AdminViewOrganisation", new {id = Model.OrganisationId})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Address history"
+                HtmlOrText = new("Address history")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <span class="govuk-caption-xl">Administration</span>
@@ -46,10 +40,10 @@
 
 @if (User.IsInRole(LoginRoles.GpgAdmin))
 {
-    @(await Html.GovUkButton(new ButtonViewModel
+    @(await Html.GovUkButton(new()
     {
         Href = Url.Action("ChangeAddressGet", "AdminOrganisationAddress", new {id = Model.OrganisationId}),
-        Text = "Change address"
+        HtmlOrText = new("Change address")
     }))
 }
 
