@@ -1,0 +1,129 @@
+@using GenderPayGap.Core.Helpers
+@using GovUkDesignSystemDotNet
+@model GenderPayGap.WebUI.Models.Scope.NumberOfEmployeesForYearViewModel
+
+@{
+    string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
+    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriod(Model.ReportingYear);
+    ViewBag.Title = $"Number of employees for your organisation - Gender pay gap service";
+}
+
+@section BeforeMain {
+    @await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
+    {
+        Crumbs = [
+            new()
+            {
+                HtmlOrText = new("Manage Employers"),
+                Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
+            },
+            new()
+            {
+                HtmlOrText = new(Model.Organisation.OrganisationName),
+                Href = Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})
+            },
+            new()
+            {
+                HtmlOrText = new($"Reporting year {formattedReportingYears}")
+            },
+            new()
+            {
+                HtmlOrText = new($"Number of employees")
+            }
+        ]
+    })
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        @(await Html.GovUkErrorSummaryIfNeeded())
+
+        <h1 class="govuk-heading-xl">
+            Number of employees
+            <br>
+            <span class="govuk-!-font-size-27 govuk-!-margin-top-3" style="display: inline-block; line-height: 1.3 !important;">
+                for @(Model.Organisation.OrganisationName)
+                <br>
+                for reporting year @(formattedReportingYears)
+            </span>
+        </h1>
+
+        <form method="post"
+              action="@Url.Action("NumberOfEmployeesForYearPost", "Scope", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})">
+            @(Html.AntiForgeryToken())
+            
+            @await Html.GovUkTextInputFor(
+                m => m.NumberOfEmployees,
+                new()
+                {
+                    Classes = ["govuk-input--width-10"],
+                    Label = new()
+                    {
+                        HtmlOrText = new($"How many people did "
+                                         + $"{Model.Organisation.OrganisationName}"
+                                         + $" employ on "
+                                         + $"{ReportingYearsHelper.GetAccountingStartDate(Model.Organisation.SectorType, Model.ReportingYear).ToString("d MMMM yyyy")}?"),
+                        Classes = ["govuk-!-font-weight-bold"]
+                    },
+                    Hint = new()
+                    {
+                        HtmlOrText = new(@<text>
+                                              Count all individual employees (‘headcount’).
+                                              Include anyone with a contract, and some self-employed people, partners and LLP members.
+                                              Read more about
+                                              <a href="https://www.gov.uk/government/publications/gender-pay-gap-reporting-guidance-for-employers/who-needs-to-report#how-to-work-out-if-you-have-250-or-more-employees"
+                                                 target="_blank"
+                                                 class="govuk-link">
+                                                  who to include in your total</a>.
+                                          </text>),
+                        Classes = ["govuk-!-margin-bottom-3"]
+                    },
+                    FormGroup = new()
+                    {
+                        Classes = ["govuk-!-margin-bottom-8"]
+                    }
+                }
+            )
+
+            @(await Html.GovUkButton(new()
+            {
+                HtmlOrText = new("Save and continue"),
+                Classes = ["govuk-!-margin-bottom-3"],
+                PreventDoubleClick = true
+            }))
+
+            <p class="govuk-body govuk-!-margin-bottom-6">
+                <a class="govuk-link" href="@Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})">
+                    Return to @(Model.Organisation.OrganisationName)
+                </a>
+            </p>
+            
+        </form>
+
+        <details class="govuk-details">
+            <summary class="govuk-details__summary">
+                <span class="govuk-details__summary-text">
+                    Why are we asking for this?
+                </span>
+            </summary>
+            <div class="govuk-details__text">
+                <p class="govuk-body">
+                    This information can be useful for people to find organisations similar to their own.
+                </p>
+                <p class="govuk-body">
+                    You can
+                    <a class="govuk-link" href="#" onclick="document.getElementById('skip-question-form').submit();">
+                        skip this question</a>.
+                </p>
+            </div>
+        </details>
+
+        <form method="post"
+              action="@Url.Action("NumberOfEmployeesForYearPost", "Scope", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})"
+              id="skip-question-form">
+            @(Html.AntiForgeryToken())
+            <input type="hidden" name="@(Html.NameFor(m => m.SkippedNumberOfEmployees))" value="True">
+        </form>
+        
+    </div>
+</div>

@@ -27,7 +27,11 @@
             },
             new()
             {
-                HtmlOrText = new($"Declare if you are required to report for {formattedReportingYears}")
+                HtmlOrText = new($"Reporting year {formattedReportingYears}")
+            },
+            new()
+            {
+                HtmlOrText = new($"Declare if you are required to report")
             }
         ]
     })
@@ -48,9 +52,11 @@
         </h1>
         
         <div class="govuk-inset-text">
-            You can read guidance on
-            <a href="@Global.WhoNeedsToReportGuidanceLink" target="_blank" rel="noopener">
-                how to work out if your employer is required to report</a>.
+            Find out
+            <a href="@Global.WhoNeedsToReportGuidanceLink"
+               target="_blank" rel="noopener"
+               class="govuk-link">
+                who needs to report</a>.
         </div>
         
         <form method="post"
@@ -157,14 +163,14 @@
                     {
                         Label = new()
                         {
-                            HtmlOrText = new("Required to report")
+                            HtmlOrText = new("Yes")
                         }
                     }},
                     {ScopeStatuses.OutOfScope, new()
                     {
                         Label = new()
                         {
-                            HtmlOrText = new("Not required to report")
+                            HtmlOrText = new("No")
                         },
                         Conditional = new(
                             @<text>
@@ -177,7 +183,7 @@
                 overrideEnumValues: [ScopeStatuses.InScope, ScopeStatuses.OutOfScope]
             )
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
                 HtmlOrText = new("Confirm and save"),
                 Classes = ["govuk-!-margin-bottom-3"],

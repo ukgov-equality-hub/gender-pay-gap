@@ -87,7 +87,7 @@ public class ScopeController : Controller
                 dataRepository.SaveChanges();
             }
 
-            return RedirectToAction("DeclareScopeForYearGet", "Scope", new {encryptedOrganisationId, reportingYear = reportingYear});
+            return RedirectToAction("NumberOfEmployeesForYearGet", "Scope", new {encryptedOrganisationId, reportingYear = reportingYear});
         }
         else
         {
@@ -153,7 +153,7 @@ public class ScopeController : Controller
             dataRepository.SaveChanges();
         }
 
-        return RedirectToAction("DeclareScopeForYearGet", "Scope", new {encryptedOrganisationId, reportingYear = reportingYear});
+        return RedirectToAction("NumberOfEmployeesForYearGet", "Scope", new {encryptedOrganisationId, reportingYear = reportingYear});
     }
 
     private static bool AnySectorChangesToSave(OrganisationScope organisationScope, DeclareSectorForYearViewModel viewModel)
@@ -197,6 +197,76 @@ public class ScopeController : Controller
             default:
                 throw new ArgumentOutOfRangeException();
         }
+    }
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year/{reportingYear}/number-of-employees")]
+    public IActionResult NumberOfEmployeesForYearGet(string encryptedOrganisationId, int reportingYear)
+    {
+        long organisationId = ControllerHelper.DecryptOrganisationIdOrThrow404(encryptedOrganisationId);
+        ControllerHelper.ThrowIfUserAccountRetiredOrEmailNotVerified(User, dataRepository);
+        ControllerHelper.ThrowIfUserDoesNotHavePermissionsForGivenOrganisation(User, dataRepository, organisationId);
+        ControllerHelper.ThrowIfReportingYearIsOutsideOfRange(reportingYear, organisationId, dataRepository);
+        
+        Organisation organisation = dataRepository.Get<Organisation>(organisationId);
+        OrganisationScope organisationScope = organisation.GetScopeForYear(reportingYear);
+
+        var viewModel = new NumberOfEmployeesForYearViewModel
+        {
+            Organisation = organisation,
+            ReportingYear = reportingYear,
+            NumberOfEmployees = organisationScope.NumberOfEmployees
+        };
+        
+        return View("NumberOfEmployeesForYear", viewModel);
+    }
+
+    [HttpPost("{encryptedOrganisationId}/reporting-year/{reportingYear}/number-of-employees")]
+    [ValidateAntiForgeryToken]
+    public IActionResult NumberOfEmployeesForYearPost(string encryptedOrganisationId, int reportingYear, NumberOfEmployeesForYearViewModel viewModel)
+    {
+        long organisationId = ControllerHelper.DecryptOrganisationIdOrThrow404(encryptedOrganisationId);
+        ControllerHelper.ThrowIfUserAccountRetiredOrEmailNotVerified(User, dataRepository);
+        ControllerHelper.ThrowIfUserDoesNotHavePermissionsForGivenOrganisation(User, dataRepository, organisationId);
+        ControllerHelper.ThrowIfReportingYearIsOutsideOfRange(reportingYear, organisationId, dataRepository);
+        
+        Organisation organisation = dataRepository.Get<Organisation>(organisationId);
+        OrganisationScope currentOrganisationScope = organisation.GetScopeForYear(reportingYear);
+        
+        if (!ModelState.IsValid)
+        {
+            viewModel.Organisation = organisation;
+            viewModel.ReportingYear = reportingYear;
+            viewModel.NumberOfEmployees = currentOrganisationScope.NumberOfEmployees;
+            return View("NumberOfEmployeesForYear", viewModel);
+        }
+
+        if (viewModel.NumberOfEmployees != currentOrganisationScope.NumberOfEmployees ||
+            viewModel.SkippedNumberOfEmployees != currentOrganisationScope.NumberOfEmployeesSkipped)
+        {
+            OrganisationScope newOrganisationScope = organisation.CreateNewScopeForYear(reportingYear);
+
+            if (viewModel.SkippedNumberOfEmployees)
+            {
+                newOrganisationScope.NumberOfEmployees = null;
+                newOrganisationScope.NumberOfEmployeesSkipped = true;
+            }
+            else
+            {
+                newOrganisationScope.NumberOfEmployees = viewModel.NumberOfEmployees;
+                newOrganisationScope.NumberOfEmployeesSkipped = false;
+            }
+            
+            if (newOrganisationScope.ScopeStatus == ScopeStatuses.PresumedOutOfScope &&
+                newOrganisationScope.NumberOfEmployees.HasValue &&
+                newOrganisationScope.NumberOfEmployees >= 250)
+            {
+                newOrganisationScope.ScopeStatus = ScopeStatuses.PresumedInScope;
+            }
+            
+            dataRepository.SaveChanges();
+        }
+        
+        return RedirectToAction("DeclareScopeForYearGet", "Scope", new {encryptedOrganisationId, reportingYear = reportingYear});
     }
 
     [HttpGet("{encryptedOrganisationId}/reporting-year/{reportingYear}/declare-scope")]
@@ -292,7 +362,30 @@ public class ScopeController : Controller
             SendScopeChangeEmails(organisation, reportingYear, newScope);
         }
 
-        return View("DeclaredScopeForYear", viewModel);
+        bool updateBusinessInformationJourneyIsLive = reportingYear >= Global.FirstReportingYearToUpdateBusinessInformation;
+
+        if (updateBusinessInformationJourneyIsLive)
+        {
+            return RedirectToAction("EmployerInformationCheckAnswersGet", "Scope", new { encryptedOrganisationId, reportingYear = reportingYear });
+        }
+        else
+        {
+            return Redirect($"{Url.Action("ManageOrganisationGet", "ManageOrganisations", new { encryptedOrganisationId })}#reporting-year-{reportingYear}");
+        }
+    }
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year/{reportingYear}/employer-information-check-answers")]
+    public IActionResult EmployerInformationCheckAnswersGet(string encryptedOrganisationId, int reportingYear)
+    {
+        long organisationId = ControllerHelper.DecryptOrganisationIdOrThrow404(encryptedOrganisationId);
+        ControllerHelper.ThrowIfUserAccountRetiredOrEmailNotVerified(User, dataRepository);
+        ControllerHelper.ThrowIfUserDoesNotHavePermissionsForGivenOrganisation(User, dataRepository, organisationId);
+        ControllerHelper.ThrowIfReportingYearIsOutsideOfRange(reportingYear, organisationId, dataRepository);
+        
+        Organisation organisation = dataRepository.Get<Organisation>(organisationId);
+        OrganisationScope organisationScope = organisation.GetScopeForYear(reportingYear);
+            
+        return View("EmployerInformationCheckAnswers", organisationScope);
     }
 
     private void SendScopeChangeEmails(Organisation organisation, int reportingYear, ScopeStatuses newScope)
