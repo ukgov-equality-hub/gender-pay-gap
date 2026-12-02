@@ -10,6 +10,7 @@ public partial class ActionPlan
     public ActionPlan()
     {
         ActionsInActionPlans = new HashSet<ActionInActionPlan>();
+        CustomActions = new HashSet<CustomAction>();
     }
 
     [JsonProperty]
@@ -46,4 +47,6 @@ public partial class ActionPlan
     public virtual Organisation Organisation { get; set; }
 
     public virtual ICollection<ActionInActionPlan> ActionsInActionPlans { get; set; }
+
+    public virtual ICollection<CustomAction> CustomActions { get; set; }
 }
