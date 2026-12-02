@@ -155,6 +155,20 @@ namespace GenderPayGap.Core
         }
     }
 
+    public enum CustomActionEvidenceType
+    {
+        [Display(Name = "A literature review")]
+        LiteratureReview = 1,
+        [Display(Name = "Peer-reviewed research")]
+        PeerReviewedResearch = 2,
+        [Display(Name = "An evaluation report")]
+        EvaluationReport = 3,
+        [Display(Name = "Internal evidence which your employer has published")]
+        InternalEvidence = 4,
+        [Display(Name = "Other")]
+        Other = 5
+    }
+
 
     public enum ScopeRowStatuses : byte
     {
