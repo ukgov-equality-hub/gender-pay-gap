@@ -128,6 +128,13 @@ namespace GenderPayGap.Database
                 .FirstOrDefault();
         }
 
+        public OrganisationScope GetInitialScopeForYear(int reportingYear)
+        {
+            return GetAllScopesForYear(reportingYear)
+                .OrderBy(s => s.ScopeStatusDate)
+                .FirstOrDefault();
+        }
+
         public ScopeStatuses GetScopeStatusForYear(int reportingYear)
         {
             OrganisationScope scope = GetScopeForYear(reportingYear);
@@ -147,13 +154,20 @@ namespace GenderPayGap.Database
             return GetScopeForYear(accountingStartDate.Year);
         }
 
-        public bool GetIsInscope(int year)
-        {
-            return GetScopeStatusForYear(year).IsInScopeVariant();
-        }
-
         public void SetScopeForYear(int reportingYear, ScopeStatuses newScope, string statusDetails, string reasonForChange = null, bool? haveReadGuidance = null)
         {
+            OrganisationScope newOrganisationScope = CreateNewScopeForYear(reportingYear);
+            
+            newOrganisationScope.ScopeStatus = newScope;
+            newOrganisationScope.StatusDetails = statusDetails;
+            newOrganisationScope.Reason = reasonForChange;
+            newOrganisationScope.ReadGuidance = haveReadGuidance;
+        }
+
+        public OrganisationScope CreateNewScopeForYear(int reportingYear)
+        {
+            OrganisationScope currentScope = GetScopeForYear(reportingYear);
+            
             // Retire old OrganisationScopes
             foreach (OrganisationScope oldOrganisationScope in GetAllScopesForYear(reportingYear))
             {
@@ -164,14 +178,35 @@ namespace GenderPayGap.Database
             var newOrganisationScope = new OrganisationScope {
                 OrganisationId = OrganisationId,
                 ReportingYear = reportingYear,
-                ScopeStatus = newScope,
                 Status = ScopeRowStatuses.Active,
-                StatusDetails = statusDetails,
-                Reason = reasonForChange,
-                ReadGuidance = haveReadGuidance,
+                
+                ScopeStatus = ScopeStatuses.Unknown,
+                SectorStatus = SectorStatuses.Presumed,
             };
 
+            if (currentScope != null)
+            {
+                newOrganisationScope.ScopeStatus = currentScope.ScopeStatus;
+                newOrganisationScope.StatusDetails = currentScope.StatusDetails;
+                newOrganisationScope.Reason = currentScope.Reason;
+                newOrganisationScope.ReadGuidance = currentScope.ReadGuidance;
+                
+                newOrganisationScope.Sector = currentScope.Sector;
+                newOrganisationScope.SectorStatus = currentScope.SectorStatus;
+            }
+            else
+            {
+                OrganisationScope previousYearScope = GetScopeForYear(reportingYear - 1);
+                if (previousYearScope != null)
+                {
+                    newOrganisationScope.Sector = previousYearScope.Sector;
+                    newOrganisationScope.SectorStatus = SectorStatuses.Presumed;
+                }
+            }
+
             OrganisationScopes.Add(newOrganisationScope);
+
+            return newOrganisationScope;
         }
 
         #endregion
