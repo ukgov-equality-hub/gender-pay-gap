@@ -76,7 +76,7 @@
                 Clear all filters
             </button>
         </p>
-        
+
         <details class="govuk-details" open="@(Model.EmployerSize.Count > 0)">
             <summary class="govuk-details__summary">
                 <span class="govuk-details__summary-text">
@@ -169,6 +169,47 @@
             </div>
         </details>        
         
+        <details class="govuk-details" open="@(Model.ActionPlanYear.Count > 0)">
+            <summary class="govuk-details__summary">
+                <span class="govuk-details__summary-text">
+                    Submitted an action plan
+                    <span id="gpg-search-page--filters--action-plan-years--selected">
+                        @if (Model.ActionPlanYear.Count > 0)
+                        {
+                            @:(@(Model.ActionPlanYear.Count) selected)
+                        }
+                    </span>
+                </span>
+            </summary>
+            <div class="govuk-details__text govuk-!-padding-top-0 govuk-!-padding-bottom-0">
+                @await Html.GovUkCheckboxesFromStringsFor(
+                    m => m.ActionPlanYear,
+                    new()
+                    {
+                        Fieldset = new()
+                        {
+                            Classes = ["gpg-search-page--filter--fieldset"],
+                            Legend = new()
+                            {
+                                HtmlOrText = new("Years where the employer has submitted an action plan"),
+                                Classes = ["govuk-visually-hidden"]
+                            }
+                        },
+                        CheckboxItems = Model.PossibleActionPlanYears
+                            .Select(year => new CheckboxItemViewModel
+                            {
+                                Value = year.ToString(),
+                                Label = new()
+                                {
+                                    HtmlOrText = new(ReportingYearsHelper.FormatYearAsReportingPeriod(year))
+                                }
+                            })
+                            .ToList()
+                    }
+                )
+            </div>
+        </details>
+        
         <details class="govuk-details" open="@(Model.ReportedLateYear.Count > 0)">
             <summary class="govuk-details__summary">
                 <span class="govuk-details__summary-text">
@@ -208,7 +249,7 @@
                     }
                 )
             </div>
-        </details>        
+        </details>
     </div>
     
     <div class="govuk-grid-column-two-thirds">
@@ -356,6 +397,7 @@
             getInputs('EmployerSize').forEach((checkbox) => { checkbox.addEventListener("change", updatePage ); });
             getInputs('Sector').forEach((checkbox) => { checkbox.addEventListener("change", updatePage ); });
             getInputs('ReportedLateYear').forEach((checkbox) => { checkbox.addEventListener("change", updatePage ); });
+            getInputs('ActionPlanYear').forEach((checkbox) => { checkbox.addEventListener("change", updatePage ); });
             getInputs('OrderBy').forEach((radio) => { radio.addEventListener("change", updatePage ); });
         }
         
@@ -370,6 +412,7 @@
             getInputs('EmployerSize').forEach((checkbox) => { checkbox.checked = false; });
             getInputs('Sector').forEach((checkbox) => { checkbox.checked = false; });
             getInputs('ReportedLateYear').forEach((checkbox) => { checkbox.checked = false; });
+            getInputs('ActionPlanYear').forEach((checkbox) => { checkbox.checked = false; });
             document.getElementById('gpg-search-page--order-by--relevance').checked = true;
             
             updatePage();
@@ -379,6 +422,7 @@
             updateSelectedCount('EmployerSize', 'gpg-search-page--filters--number-of-employees--selected');
             updateSelectedCount('Sector', 'gpg-search-page--filters--sector--selected');
             updateSelectedCount('ReportedLateYear', 'gpg-search-page--filters--reported-late-years--selected');
+            updateSelectedCount('ActionPlanYear', 'gpg-search-page--filters--action-plan-years--selected');
             
             updateOrderByRadiosVisibility(document.getElementById('EmployerName').value);
             
@@ -420,6 +464,7 @@
             addQueryParametersForCheckboxes('EmployerSize');
             addQueryParametersForCheckboxes('Sector');
             addQueryParametersForCheckboxes('ReportedLateYear');
+            addQueryParametersForCheckboxes('ActionPlanYear');
             addQueryParameterForOrderBy();
             const urlQuery = queryParameters.length > 0 ? ('?' + queryParameters.join('&')) : '';
             return urlQuery;

@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using GenderPayGap.Core;
 using GenderPayGap.Core.Helpers;
 using GenderPayGap.Core.Interfaces;
 using GenderPayGap.Database;
@@ -43,9 +44,16 @@ namespace GenderPayGap.WebUI.Controllers
         private void PopulateViewModel(SearchPageViewModel viewModel)
         {
             viewModel.PossibleSectors = dataRepository.GetAll<SicSection>().ToList();
+            
             viewModel.PossibleReportedLateYears =
                 ReportingYearsHelper.GetReportingYears()
                     .Where(year => year != ReportingYearsHelper.GetCurrentReportingYear())
+                    .OrderByDescending(year => year)
+                    .ToList();
+
+            viewModel.PossibleActionPlanYears =
+                ReportingYearsHelper.GetReportingYears()
+                    .Where(year => year >= Global.FirstReportingYearForActionPlans)
                     .OrderByDescending(year => year)
                     .ToList();
         }

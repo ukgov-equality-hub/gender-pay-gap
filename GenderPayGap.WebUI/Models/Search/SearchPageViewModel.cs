@@ -11,6 +11,7 @@ namespace GenderPayGap.WebUI.Models.Search
         public List<OrganisationSizes> EmployerSize { get; set; } = new List<OrganisationSizes>();
         public List<string> Sector { get; set; } = new List<string>();
         public List<string> ReportedLateYear { get; set; } = new List<string>();
+        public List<string> ActionPlanYear { get; set; } = new List<string>();
         public string OrderBy { get; set; } = "relevance";
         public int Page { get; set; } = 0;
 
@@ -18,10 +19,20 @@ namespace GenderPayGap.WebUI.Models.Search
         public List<SicSection> PossibleSectors { get; set; }
         [BindNever]
         public List<int> PossibleReportedLateYears { get; set; }
+        [BindNever]
+        public List<int> PossibleActionPlanYears { get; set; }
 
         public List<int> GetReportedLateYearsAsInts()
         {
             return ReportedLateYear
+                .Where(year => int.TryParse(year, out _))
+                .Select(year => int.Parse(year))
+                .ToList();
+        }
+
+        public List<int> GetActionPlanYearsAsInts()
+        {
+            return ActionPlanYear
                 .Where(year => int.TryParse(year, out _))
                 .Select(year => int.Parse(year))
                 .ToList();

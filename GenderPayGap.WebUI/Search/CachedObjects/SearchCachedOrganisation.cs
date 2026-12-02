@@ -16,6 +16,7 @@ namespace GenderPayGap.WebUI.Search.CachedObjects
         public bool IncludeInViewingService { get; set; }
         public List<OrganisationSizes> OrganisationSizes { get; set; }
         public List<int> ReportedLateYears { get; set; }
+        public List<int> ActionPlanYears { get; set; }
         public string Address { get; set; }
         
     }
