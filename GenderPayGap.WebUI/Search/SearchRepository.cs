@@ -74,6 +74,12 @@ namespace GenderPayGap.WebUI.Search
 
             CustomLogger.Information($"Search Repository: Time taken to load Returns: {VirtualDateTime.Now.Subtract(start).TotalSeconds} seconds");
 
+            var allOrgsWithActionPlans = repository.GetAll<Organisation>()
+                .Include(o => o.ActionPlans)
+                .ToList();
+
+            CustomLogger.Information($"Search Repository: Time taken to load Action Plans: {VirtualDateTime.Now.Subtract(start).TotalSeconds} seconds");
+
             // IMPORTANT: This variable isn't used, but running this query makes the next query much faster
             var allOrgsWithScopes = repository.GetAll<Organisation>()
                 .Include(o => o.OrganisationScopes)
@@ -120,6 +126,7 @@ namespace GenderPayGap.WebUI.Search
                                 OrganisationSizes = submittedReports.Select(r => r.OrganisationSize).Distinct().ToList(),
                                 SicSectionIds = o.OrganisationSicCodes.Select(osc => osc.SicCode.SicSection.SicSectionId).Distinct().ToList(),
                                 ReportedLateYears = submittedReports.Where(r => r.IsLateSubmission).Select(r => r.ReportingYear).ToList(),
+                                ActionPlanYears = o.ActionPlans.Where(ap => ap.Status == ActionPlanStatus.Submitted).Select(ap => ap.ReportingYear).Distinct().ToList(),
                                 IncludeInViewingService = GetIncludeInViewingService(o),
                                 Address = o.GetLatestAddress()?.GetAddressString() ?? ""
                             };

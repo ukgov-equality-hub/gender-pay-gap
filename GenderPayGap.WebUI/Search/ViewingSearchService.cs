@@ -140,6 +140,7 @@ namespace GenderPayGap.WebUI.Search
             SearchPageViewModel searchParams)
         {
             List<int> selectedReportedLateYears = searchParams.GetReportedLateYearsAsInts();
+            List<int> selectedActionPlanYears = searchParams.GetActionPlanYearsAsInts();
 
             IEnumerable<SearchCachedOrganisation> filteredOrgs = organisations.AsEnumerable();
 
@@ -156,6 +157,11 @@ namespace GenderPayGap.WebUI.Search
             if (selectedReportedLateYears.Any())
             {
                 filteredOrgs = filteredOrgs.Where(o => o.ReportedLateYears.Intersect(selectedReportedLateYears).Any());
+            }
+
+            if (selectedActionPlanYears.Any())
+            {
+                filteredOrgs = filteredOrgs.Where(o => o.ActionPlanYears.Intersect(selectedActionPlanYears).Any());
             }
 
             return filteredOrgs.ToList();
