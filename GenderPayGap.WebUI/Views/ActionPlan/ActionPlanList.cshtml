@@ -8,20 +8,20 @@
     string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
     string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
 
-    string selectActionsTo;
+    string actionsTo;
     switch (Model.ActionTag)
     {
         case ActionTag.GenderPayGap:
-            selectActionsTo = "Select actions to address your gender pay gap";
+            actionsTo = "address your gender pay gap";
             break;
         case ActionTag.Menopause:
-            selectActionsTo = "Select actions to support employees experiencing menopause";
+            actionsTo = "support employees experiencing menopause";
             break;
         default:
             throw new ArgumentOutOfRangeException();
     }
 
-    ViewBag.Title = $"{selectActionsTo} - Action Plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
+    ViewBag.Title = $"Select actions to {actionsTo} - Action Plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
 }
 
 @section BeforeMain {
@@ -46,7 +46,7 @@
             },
             new()
             {
-                HtmlOrText = new(selectActionsTo)
+                HtmlOrText = new($"Select actions to {actionsTo}")
             }
         ]
     })
@@ -56,7 +56,7 @@
     <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-9">
         
         <h1 class="govuk-heading-xl">
-            @(selectActionsTo)
+            Select actions to @(actionsTo)
             <br/>
             <span class="govuk-!-font-size-27 govuk-!-margin-top-3" style="display: inline-block; line-height: 1.3 !important;">
                 Reporting as @(Model.Organisation.OrganisationName)
@@ -143,7 +143,7 @@
         }
         
         <h2 class="govuk-heading-m govuk-!-margin-top-8">
-            Custom actions
+            Custom actions to @(actionsTo)
         </h2>
         <p class="govuk-body">
             Custom actions are those which have been designed and developed by your organisation.
@@ -156,7 +156,7 @@
         </div>
         
         <ul class="govuk-task-list">
-            @foreach (CustomAction customAction in Model.ActionPlan?.CustomActions ?? [])
+            @foreach (CustomAction customAction in Model.ActionPlan?.CustomActions?.Where(ca => ca.Tag == Model.ActionTag) ?? [])
             {
                 <li class="govuk-task-list__item govuk-task-list__item--with-link">
                     <div class="govuk-task-list__name-and-hint">
@@ -189,9 +189,9 @@
             }
         </ul>
         <p class="govuk-body">
-            <a href="@Url.Action("CustomActionIntroGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})"
+            <a href="@Url.Action("CustomActionIntroGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, actionTag = Model.ActionTag})"
                class="govuk-link">
-                Create a custom action
+                Create a custom action to @(actionsTo)
             </a>
         </p>
         

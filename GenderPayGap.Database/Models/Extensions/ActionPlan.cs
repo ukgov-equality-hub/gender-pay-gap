@@ -57,6 +57,18 @@ public partial class ActionPlan
                && GetNewOrInProgressActions()[0].ActionDetails.Tags.Contains(ActionTag.Menopause);
     }
 
+    public bool HasAnyGenderPayGapCustomActions =>
+        CustomActions.Any(ca => ca.Tag == ActionTag.GenderPayGap);
+
+    public bool HasAnyMenopauseCustomActions =>
+        CustomActions.Any(ca => ca.Tag == ActionTag.Menopause);
+
+    public bool HasNoIncompleteGenderPayGapCustomActions =>
+        !CustomActions.Any(ca => ca.Tag == ActionTag.GenderPayGap && !ca.IsComplete);
+
+    public bool HasNoIncompleteMenopauseCustomActions =>
+        !CustomActions.Any(ca => ca.Tag == ActionTag.Menopause && !ca.IsComplete);
+
     public bool HasCompletedSupportingNarrative() => !string.IsNullOrWhiteSpace(SupportingNarrative);
     
     public bool HasCompletedResponsiblePersonDetailsIfNeeded()
