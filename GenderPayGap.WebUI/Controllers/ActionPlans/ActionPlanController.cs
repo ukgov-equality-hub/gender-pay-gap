@@ -221,17 +221,23 @@ public class ActionPlanController: Controller
     }
 
     [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action-intro")]
-    public IActionResult CustomActionIntroGet(string encryptedOrganisationId, int reportingYear)
+    public IActionResult CustomActionIntroGet(string encryptedOrganisationId, int reportingYear, [FromQuery] ActionTag? actionTag)
     {
         long organisationId = ControllerHelper.DecryptOrganisationIdOrThrow404(encryptedOrganisationId);
         ControllerHelper.ThrowIfUserAccountRetiredOrEmailNotVerified(User, dataRepository);
         ControllerHelper.ThrowIfUserDoesNotHavePermissionsForGivenOrganisation(User, dataRepository, organisationId);
         ControllerHelper.ThrowIfReportingYearIsOutsideOfRange(reportingYear, organisationId, dataRepository);
+        
+        if (actionTag == null)
+        {
+            throw new PageNotFoundException();
+        }
 
-        var viewModel = new ActionPlanIntroViewModel
+        var viewModel = new CustomActionIntroViewModel
         {
             Organisation = dataRepository.Get<Organisation>(organisationId),
-            ReportingYear = reportingYear
+            ReportingYear = reportingYear,
+            ActionTag = actionTag.Value,
         };
 
         return View("CustomActionIntro", viewModel);

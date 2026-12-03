@@ -11,7 +11,9 @@ public class ActionPlanTaskListViewModel
 
     public TagViewModel GetGenderPayGapActionsStatusTag()
     {
-        if (ActionPlan != null && ActionPlan.HasAtLeastOneNewOrInProgressGenderPayGapAction())
+        if (ActionPlan != null &&
+            ActionPlan.HasAtLeastOneNewOrInProgressGenderPayGapAction() &&
+            ActionPlan.HasNoIncompleteGenderPayGapCustomActions)
         {
             return new TagViewModel
             {
@@ -20,7 +22,9 @@ public class ActionPlanTaskListViewModel
             };
         }
 
-        if (ActionPlan != null && ActionPlan.HasAnyGenderPayGapActions())
+        if (ActionPlan != null &&
+            ActionPlan.HasAnyGenderPayGapActions() &&
+            ActionPlan.HasAnyGenderPayGapCustomActions)
         {
             return new TagViewModel
             {
@@ -38,7 +42,9 @@ public class ActionPlanTaskListViewModel
 
     public TagViewModel GetMenopauseActionsStatusTag()
     {
-        if (ActionPlan != null && ActionPlan.HasAtLeastOneNewOrInProgressMenopauseAction())
+        if (ActionPlan != null &&
+            ActionPlan.HasAtLeastOneNewOrInProgressMenopauseAction() &&
+            ActionPlan.HasNoIncompleteMenopauseCustomActions)
         {
             return new TagViewModel
             {
@@ -47,7 +53,9 @@ public class ActionPlanTaskListViewModel
             };
         }
 
-        if (ActionPlan != null && ActionPlan.HasAnyMenopauseActions())
+        if (ActionPlan != null &&
+            ActionPlan.HasAnyMenopauseActions() &&
+            ActionPlan.HasAnyMenopauseCustomActions)
         {
             return new TagViewModel
             {
