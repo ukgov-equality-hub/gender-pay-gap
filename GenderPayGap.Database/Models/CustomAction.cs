@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 namespace GenderPayGap.Database;
 
 [JsonObject(MemberSerialization.OptIn)]
-public class CustomAction
+public partial class CustomAction
 {
     public CustomAction()
     {
