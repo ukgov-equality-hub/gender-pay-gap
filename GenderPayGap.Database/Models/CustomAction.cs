@@ -3,7 +3,7 @@ using GenderPayGap.Core.Helpers;
 
 namespace GenderPayGap.Database;
 
-public class CustomAction
+public partial class CustomAction
 {
     public CustomAction()
     {

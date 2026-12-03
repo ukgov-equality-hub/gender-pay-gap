@@ -2,7 +2,7 @@ using GenderPayGap.Core;
 
 namespace GenderPayGap.Database;
 
-public class CustomActionEvidence
+public partial class CustomActionEvidence
 {
     public long CustomActionEvidenceId { get; set; }
     public long CustomActionId { get; set; }

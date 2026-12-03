@@ -33,9 +33,9 @@ public static class ActionCategoriesExtensions
 public enum ActionTag
 {
     [Display(Name = "Select actions to address your gender pay gap")]
-    GenderPayGap,
+    GenderPayGap = 1,
     [Display(Name = "Select actions to support employees experiencing menopause")]
-    Menopause
+    Menopause = 2
 }
 
 public static class ActionTagExtensions
