@@ -283,11 +283,11 @@ namespace GenderPayGap.Core
         [Range(500, 999)]
         Employees500To999 = 3,
 
-        [Display(Name = "1000 to 4999")]
+        [Display(Name = "1,000 to 4,999")]
         [Range(1000, 4999)]
         Employees1000To4999 = 4,
 
-        [Display(Name = "5000 to 19,999")]
+        [Display(Name = "5,000 to 19,999")]
         [Range(5000, 19999)]
         Employees5000To19999 = 5,
 
@@ -309,12 +309,30 @@ namespace GenderPayGap.Core
             return displayAttribute?.Name;
         }
         
+        public static string GetDisplayNameKebabCase(this OrganisationSizes organisationSize)
+        {
+            return GetDisplayName(organisationSize).Replace(",", "").Replace(" ", "-");
+        }
+        
         public static RangeAttribute GetRange(this OrganisationSizes organisationSize)
         {
             return organisationSize.GetType()
                 .GetMember(organisationSize.ToString())
                 .FirstOrDefault()
                 ?.GetCustomAttribute<RangeAttribute>();
+        }
+        
+        public static OrganisationSizes TryParseFromDisplayNameKebabCase(string displayNameWithHyphens)
+        {
+            foreach (OrganisationSizes organisationSize in Enum.GetValues(typeof(OrganisationSizes)))
+            {
+                if (organisationSize.GetDisplayNameKebabCase() == displayNameWithHyphens)
+                {
+                    return organisationSize;
+                }
+            }
+
+            return OrganisationSizes.NotProvided;
         }
     }
 

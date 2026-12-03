@@ -81,12 +81,25 @@
         <p class="govuk-body">
             @(Model.ActionDetails.Summary)
         </p>
-        <p class="govuk-body">
-            For more information,
-            <a href="@(Model.ActionDetails.GuidanceUrl)"
-               class="govuk-link">
-                see the full guidance for this action</a>.
+        <p class="govuk-body govuk-!-margin-bottom-1">
+            For more information:
         </p>
+        <ul class="govuk-list govuk-list--bullet">
+            <li>
+                see the
+                <a href="@(Model.ActionDetails.GuidanceUrl)"
+                   class="govuk-link">
+                    full guidance for this action
+                </a>
+            </li>
+            <li>
+                see
+                <a href="@(Url.Action("CaseStudies", "CaseStudies"))"
+                   class="govuk-link">
+                    case studies</a>
+                of how employers have implemented actions like this
+            </li>
+        </ul>
         
         @if (Model.ActionDetails.Tags.Contains(ActionTag.GenderPayGap) && Model.ActionDetails.Tags.Contains(ActionTag.Menopause))
         {
