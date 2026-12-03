@@ -10,7 +10,7 @@
             ? $"search-result-id-{Model.Id.Value}"
             : $"search-result-coho-{Model.CompanyNumber}";
     }
-    @(await Html.GovUkBackLink(new BackLinkViewModel
+    @(await Html.GovUkBackLink(new()
     {
         HtmlOrText = new("Back"),
         Href = Url.Action("Search", "AddOrganisationSearch",
@@ -108,7 +108,7 @@
                     ))
             }
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
                 HtmlOrText = new("Confirm"),
                 Classes = ["govuk-!-margin-bottom-4"]

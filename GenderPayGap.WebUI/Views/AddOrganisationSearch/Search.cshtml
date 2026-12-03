@@ -6,7 +6,7 @@
 }
 
 @section BeforeMain {
-    @await Html.GovUkBackLink(new BackLinkViewModel
+    @await Html.GovUkBackLink(new()
     {
         HtmlOrText = new("Back"),
         Href = Url.Action("ChooseSector", "AddOrganisationChooseSector",

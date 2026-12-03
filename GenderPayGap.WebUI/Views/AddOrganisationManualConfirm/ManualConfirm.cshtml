@@ -27,7 +27,7 @@
             backLinkHref = Url.Action("ManualAddress", "AddOrganisationManualAddress", Model);
         }
     }
-    @await Html.GovUkBackLink(new BackLinkViewModel
+    @await Html.GovUkBackLink(new()
     {
         HtmlOrText = new("Back"),
         Href = backLinkHref,
@@ -294,7 +294,7 @@
             }
         }
 
-        @(await Html.GovUkButton(new ButtonViewModel
+        @(await Html.GovUkButton(new()
         {
             HtmlOrText = new("Confirm"),
             Classes = ["govuk-!-margin-bottom-4"],

@@ -23,7 +23,7 @@
                 });
         }
     }
-    @(await Html.GovUkBackLink(new BackLinkViewModel
+    @(await Html.GovUkBackLink(new()
     {
         HtmlOrText = new("Back"),
         Href = backLinkHref,
@@ -79,7 +79,7 @@
                 }
             ))
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
                 HtmlOrText = new("Continue"),
                 Classes = ["govuk-!-margin-bottom-4"]

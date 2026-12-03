@@ -186,7 +186,7 @@
                                 }
                             </td>
                             <td class="govuk-table__cell">
-                                @await Html.GovUkRadioItem(new RadioItemViewModel
+                                @await Html.GovUkRadioItem(new()
                                 {
                                     Id = Html.IdFor(m => m.Years[i].NewScope),
                                     Name = Html.NameFor(m => m.Years[i].NewScope),
