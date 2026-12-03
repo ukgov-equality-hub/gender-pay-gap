@@ -142,6 +142,59 @@
             }
         }
         
+        <h2 class="govuk-heading-m govuk-!-margin-top-8">
+            Custom actions
+        </h2>
+        <p class="govuk-body">
+            Custom actions are those which have been designed and developed by your organisation.
+        </p>
+        <div class="govuk-inset-text govuk-!-margin-top-4 govuk-!-margin-bottom-4">
+            <a href="#"
+               class="govuk-link">
+                Read more about custom actions (opens in new tab)</a>
+            and when you should consider creating them.
+        </div>
+        
+        <ul class="govuk-task-list">
+            @foreach (CustomAction customAction in Model.ActionPlan?.CustomActions ?? [])
+            {
+                <li class="govuk-task-list__item govuk-task-list__item--with-link">
+                    <div class="govuk-task-list__name-and-hint">
+                        <a href="#"
+                           class="govuk-link govuk-task-list__link">
+                            @(customAction.Title)
+                        </a>
+                    </div>
+                    <div class="govuk-task-list__status">
+                        @if (customAction.IsComplete)
+                        {
+                            @await Html.GovUkTag(new()
+                            {
+                                HtmlOrText = new(customAction.NewStatus.GetDisplayName()),
+                                Classes = [customAction.NewStatus.GetTagColour()],
+                                Attributes = new() {{"style", "white-space: nowrap; max-width: unset;"}},
+                            })
+                        }
+                        else
+                        {
+                            @await Html.GovUkTag(new()
+                            {
+                                HtmlOrText = new("Incomplete"),
+                                Classes = ["govuk-tag--red"],
+                                Attributes = new() {{"style", "white-space: nowrap;  max-width: unset;"}},
+                            })
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+        <p class="govuk-body">
+            <a href="#"
+               class="govuk-link">
+                Create a custom action
+            </a>
+        </p>
+        
         <p class="govuk-body">
             @(await Html.GovUkButton(new()
             {
