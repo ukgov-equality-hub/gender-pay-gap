@@ -55,7 +55,7 @@ namespace GenderPayGap.Database.Migrations
 
                     b.HasIndex("NewStatus");
 
-                    b.ToTable("ActionsInActionPlans");
+                    b.ToTable("ActionsInActionPlans", (string)null);
                 });
 
             modelBuilder.Entity("GenderPayGap.Database.ActionPlan", b =>
@@ -111,7 +111,77 @@ namespace GenderPayGap.Database.Migrations
 
                     b.HasIndex("OrganisationId", "ReportingYear");
 
-                    b.ToTable("ActionPlans");
+                    b.ToTable("ActionPlans", (string)null);
+                });
+
+            modelBuilder.Entity("GenderPayGap.Database.CustomAction", b =>
+                {
+                    b.Property<long>("CustomActionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("CustomActionId"));
+
+                    b.Property<long>("ActionPlanId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<byte>("NewStatus")
+                        .HasColumnType("smallint");
+
+                    b.Property<byte?>("OldStatus")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("SupportingText")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Tag")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("text");
+
+                    b.HasKey("CustomActionId")
+                        .HasName("PK_dbo.CustomActions");
+
+                    b.HasIndex("ActionPlanId");
+
+                    b.HasIndex("NewStatus");
+
+                    b.ToTable("CustomActions", (string)null);
+                });
+
+            modelBuilder.Entity("GenderPayGap.Database.CustomActionEvidence", b =>
+                {
+                    b.Property<long>("CustomActionEvidenceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("CustomActionEvidenceId"));
+
+                    b.Property<long>("CustomActionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("DescriptionOfResource")
+                        .HasColumnType("text");
+
+                    b.Property<int>("EvidenceType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EvidenceTypeOther")
+                        .HasColumnType("text");
+
+                    b.Property<string>("LinkToEvidence")
+                        .HasColumnType("text");
+
+                    b.HasKey("CustomActionEvidenceId")
+                        .HasName("PK_dbo.CustomActionEvidences");
+
+                    b.HasIndex("CustomActionId");
+
+                    b.ToTable("CustomActionEvidences", (string)null);
                 });
 
             modelBuilder.Entity("GenderPayGap.Database.InactiveUserOrganisation", b =>
@@ -1233,6 +1303,30 @@ namespace GenderPayGap.Database.Migrations
                     b.Navigation("Organisation");
                 });
 
+            modelBuilder.Entity("GenderPayGap.Database.CustomAction", b =>
+                {
+                    b.HasOne("GenderPayGap.Database.ActionPlan", "ActionPlan")
+                        .WithMany("CustomActions")
+                        .HasForeignKey("ActionPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_dbo.CustomActions_dbo.ActionPlans_ActionPlanId");
+
+                    b.Navigation("ActionPlan");
+                });
+
+            modelBuilder.Entity("GenderPayGap.Database.CustomActionEvidence", b =>
+                {
+                    b.HasOne("GenderPayGap.Database.CustomAction", "CustomAction")
+                        .WithMany("CustomActionEvidences")
+                        .HasForeignKey("CustomActionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_dbo.CustomActionEvidences_dbo.CustomActions_CustomActionId");
+
+                    b.Navigation("CustomAction");
+                });
+
             modelBuilder.Entity("GenderPayGap.Database.InactiveUserOrganisation", b =>
                 {
                     b.HasOne("GenderPayGap.Database.Organisation", "Organisation")
@@ -1448,6 +1542,13 @@ namespace GenderPayGap.Database.Migrations
             modelBuilder.Entity("GenderPayGap.Database.ActionPlan", b =>
                 {
                     b.Navigation("ActionsInActionPlans");
+
+                    b.Navigation("CustomActions");
+                });
+
+            modelBuilder.Entity("GenderPayGap.Database.CustomAction", b =>
+                {
+                    b.Navigation("CustomActionEvidences");
                 });
 
             modelBuilder.Entity("GenderPayGap.Database.Organisation", b =>
