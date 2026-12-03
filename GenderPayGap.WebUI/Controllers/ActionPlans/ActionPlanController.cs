@@ -559,12 +559,44 @@ public class ActionPlanController: Controller
                     {
                         ActionPlan = newDraftActionPlan,
                         Action = actionInSubmittedActionPlan.Action,
+                        OldStatus = actionInSubmittedActionPlan.OldStatus,
                         NewStatus = actionInSubmittedActionPlan.NewStatus,
                         SupportingText = actionInSubmittedActionPlan.SupportingText,
                     };
                     newDraftActionPlan.ActionsInActionPlans.Add(actionInDraftActionPlan);
                     dataRepository.Insert(actionInDraftActionPlan);
                 }
+
+                foreach (CustomAction submittedCustomAction in submittedOrDraftActionPlan.CustomActions)
+                {
+                    CustomAction draftCustomAction = new CustomAction
+                    {
+                        ActionPlan = newDraftActionPlan,
+                        OldStatus = submittedCustomAction.OldStatus,
+                        NewStatus = submittedCustomAction.NewStatus,
+                        Tag = submittedCustomAction.Tag,
+                        Title = submittedCustomAction.Title,
+                        Description = submittedCustomAction.Description,
+                        SupportingText = submittedCustomAction.SupportingText,
+                    };
+                    newDraftActionPlan.CustomActions.Add(draftCustomAction);
+                    dataRepository.Insert(draftCustomAction);
+
+                    foreach (CustomActionEvidence submittedCustomActionEvidence in submittedCustomAction.CustomActionEvidences)
+                    {
+                        CustomActionEvidence draftCustomActionEvidence = new CustomActionEvidence
+                        {
+                            CustomAction = draftCustomAction,
+                            EvidenceType = submittedCustomActionEvidence.EvidenceType,
+                            EvidenceTypeOther = submittedCustomActionEvidence.EvidenceTypeOther,
+                            LinkToEvidence = submittedCustomActionEvidence.LinkToEvidence,
+                            DescriptionOfResource = submittedCustomActionEvidence.DescriptionOfResource,
+                        };
+                        draftCustomAction.CustomActionEvidences.Add(draftCustomActionEvidence);
+                        dataRepository.Insert(draftCustomActionEvidence);
+                    }
+                }
+
                 dataRepository.SaveChanges();
                 return newDraftActionPlan;
 
