@@ -1,15 +1,14 @@
 ﻿@using GenderPayGap.WebUI.Models.AddOrganisation
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.AddOrganisation.AddOrganisationSearchViewModel
 @{
     ViewBag.Title = "Find employer - Gender pay gap service";
 }
 
 @section BeforeMain {
-    @await Html.GovUkBackLink(new BackLinkViewModel
+    @await Html.GovUkBackLink(new()
     {
-        Text = "Back",
+        HtmlOrText = new("Back"),
         Href = Url.Action("ChooseSector", "AddOrganisationChooseSector",
             new AddOrganisationChooseSectorViewModel
             {

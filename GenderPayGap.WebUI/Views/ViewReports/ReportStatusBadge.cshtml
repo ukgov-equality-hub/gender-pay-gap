@@ -1,6 +1,5 @@
 ﻿@using GenderPayGap.Core
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.ViewReports.ReportStatusBadgeViewModel
 
 @{
@@ -65,8 +64,8 @@
     }
 }
 
-@await Html.GovUkTag(new TagViewModel
+@await Html.GovUkTag(new()
 {
-    Html = reportTagHtml,
-    Classes = reportTagColour
+    HtmlOrText = new(reportTagHtml),
+    Classes = [reportTagColour]
 })

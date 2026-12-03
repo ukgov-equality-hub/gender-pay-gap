@@ -1,7 +1,5 @@
 @using GenderPayGap.WebUI.Models.AddOrganisation
-@using GovUkDesignSystem
-@using GovUkDesignSystem.Attributes
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.AddOrganisation.AddOrganisationManualViewModel
 @{
     ViewBag.Title = "What type of employer do you want to add? - Gender pay gap service";
@@ -11,9 +9,9 @@
     @{
         Model.Validate = null; // Required to make the "Back" link work correctly
     }
-    @(await Html.GovUkBackLink(new BackLinkViewModel
+    @(await Html.GovUkBackLink(new()
     {
-        Text = "Back",
+        HtmlOrText = new("Back"),
         Href = Url.Action("ManualConfirmGet", "AddOrganisationManualConfirm", Model),
         
         // Note: some of the "Back" links in this journey can't use the default browser behaviour
@@ -28,7 +26,7 @@
         <form method="get"
               action="@Url.Action("ManualChooseSector", "AddOrganisationManualChooseSector")">
 
-            @(await Html.GovUkErrorSummary(ViewData.ModelState))
+            @(await Html.GovUkErrorSummaryIfNeeded())
 
             @(Html.HiddenFor(m => m.Query))
             @(Html.HiddenFor(m => m.OrganisationName))
@@ -62,32 +60,21 @@
 
                 @(await Html.GovUkRadiosFor(
                     m => m.Sector,
-                    labelOptions: new Dictionary<AddOrganisationSector, LabelViewModel>
+                    new(),
+                    radioItemViewModels: new Dictionary<AddOrganisationSector, RadioItemViewModel>
                     {
                         {
                             AddOrganisationSector.Public,
-                            new LabelViewModel
+                            new()
                             {
-                                Text = GovUkRadioCheckboxLabelTextAttribute.GetLabelText(AddOrganisationSector.Public),
-                                Classes = "govuk-!-font-size-24 govuk-!-font-weight-bold"
-                            }
-                        },
-                        {
-                            AddOrganisationSector.Private,
-                            new LabelViewModel
-                            {
-                                Text = GovUkRadioCheckboxLabelTextAttribute.GetLabelText(AddOrganisationSector.Private),
-                                Classes = "govuk-!-font-size-24 govuk-!-font-weight-bold"
-                            }
-                        },
-                    },
-                    radioHints: new Dictionary<AddOrganisationSector, HintViewModel>
-                    {
-                        {
-                            AddOrganisationSector.Public,
-                            new HintViewModel
-                            {
-                                Html = @<text>
+                                Label = new()
+                                {
+                                    HtmlOrText = new(GovUkRadioCheckboxLabelTextAttribute.GetLabelText(AddOrganisationSector.Public)),
+                                    Classes = ["govuk-!-font-size-24", "govuk-!-font-weight-bold"]
+                                },
+                                Hint = new()
+                                {
+                                    HtmlOrText = new(@<text>
                                            This includes:
                                            <ul class="govuk-list govuk-list--bullet" style="color: inherit;">
                                                <li>most government departments</li>
@@ -97,14 +84,22 @@
                                                <li>universities</li>
                                                <li>most schools, including academies and multi-academy trusts (except private and independent schools)</li>
                                            </ul>
-                                        </text>
+                                        </text>)
+                                }
                             }
                         },
                         {
                             AddOrganisationSector.Private,
-                            new HintViewModel
+                            new()
                             {
-                                Html = @<text>
+                                Label = new()
+                                {
+                                    HtmlOrText = new(GovUkRadioCheckboxLabelTextAttribute.GetLabelText(AddOrganisationSector.Private)),
+                                    Classes = ["govuk-!-font-size-24", "govuk-!-font-weight-bold"]
+                                },
+                                Hint = new()
+                                {
+                                    HtmlOrText = new(@<text>
                                            This includes:
                                            <ul class="govuk-list govuk-list--bullet" style="color: inherit;">
                                                <li>limited companies</li>
@@ -112,10 +107,12 @@
                                                <li>charities</li>
                                                <li>independent and private schools</li>
                                            </ul>
-                                        </text>
+                                        </text>)
+                                }
                             }
                         },
-                    }))
+                    },
+                    overrideEnumValues: [AddOrganisationSector.Public, AddOrganisationSector.Private]))
 
             </fieldset>
 
@@ -127,10 +124,10 @@
                 </a>
             </div>
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Continue",
-                Classes = "govuk-!-margin-bottom-4"
+                HtmlOrText = new("Continue"),
+                Classes = ["govuk-!-margin-bottom-4"]
             }))
 
             <p class="govuk-body">

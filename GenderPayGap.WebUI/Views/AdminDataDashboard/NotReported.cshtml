@@ -1,42 +1,36 @@
 @using GenderPayGap.Core.Helpers
 @using GenderPayGap.Database
 @using GenderPayGap.WebUI.Models.Admin
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Admin.NotReportedViewModel
 @{
     ViewBag.Title = $"Data Dashboard - Administration - Gender pay gap service";
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.AdminDashboardPage == AdminDashboardPage.Now
+                HtmlOrText = new(Model.AdminDashboardPage == AdminDashboardPage.Now
                     ? "Data dashboard (now)"
-                    : "Data dashboard (deadline day)",
+                    : "Data dashboard (deadline day)"),
                 Href = Model.AdminDashboardPage == AdminDashboardPage.Now
                     ? Url.Action("DataDashboardNow", "AdminDataDashboard")
                     : Url.Action("DataDashboardDeadlineDay", "AdminDataDashboard")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Organisations that have not reported"
+                HtmlOrText = new("Organisations that have not reported")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row">

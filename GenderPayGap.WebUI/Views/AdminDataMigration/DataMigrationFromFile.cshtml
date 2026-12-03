@@ -1,31 +1,25 @@
 ﻿@using GenderPayGap.WebUI.Models.Admin
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Admin.AdminFileUploadViewModel
 @{
     ViewBag.Title = "Data Migration - Administration - Gender pay gap service";
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Data Migration"
+                HtmlOrText = new("Data Migration")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
@@ -38,10 +32,7 @@
             (from file)
         </h1>
 
-        @(await Html.GovUkErrorSummary(ViewData.ModelState, new[]
-        {
-            nameof(AdminFileUploadViewModel.File),
-        }))
+        @await Html.GovUkErrorSummaryIfNeeded()
 
         <h2 class="govuk-heading-m">How to use this page</h2>
 
@@ -61,21 +52,25 @@
         <form method="post" enctype="multipart/form-data" action="@Url.Action("ImportAllDataFromFile", "AdminDataMigration")">
             @(Html.AntiForgeryToken())
 
-            @(await Html.GovUkFileUploadFor(m => m.File,
-                labelOptions: new LabelViewModel
+            @(await Html.GovUkFileUploadFor(
+                m => m.File,
+                new()
                 {
-                    Text = "Upload a JSON file",
-                },
-                formGroupOptions: new FormGroupViewModel
-                {
-                    Classes = "govuk-!-margin-top-4"
+                    Label = new()
+                    {
+                        HtmlOrText = new("Upload a JSON file")
+                    },
+                    FormGroup = new()
+                    {
+                        Classes = ["govuk-!-margin-top-4"]
+                    }
                 }
-                ))
+            ))
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Upload and REPLACE ALL DATA IN THE DATABASE WITH THE CONTENTS OF THIS FILE",
-                Classes = "govuk-!-margin-bottom-4 govuk-button--warning"
+                HtmlOrText = new("Upload and REPLACE ALL DATA IN THE DATABASE WITH THE CONTENTS OF THIS FILE"),
+                Classes = ["govuk-!-margin-bottom-4", "govuk-button--warning"]
             }))
 
             <p class="govuk-body">

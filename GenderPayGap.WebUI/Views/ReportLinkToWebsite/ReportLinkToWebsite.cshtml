@@ -1,7 +1,6 @@
 ﻿@using GenderPayGap.Core.Helpers
 @using GenderPayGap.WebUI.Views.Components.StatusMessages
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @model GenderPayGap.WebUI.Models.Report.ReportLinkToWebsiteViewModel
 
@@ -17,35 +16,30 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Manage Employers",
+                HtmlOrText = new("Manage Employers"),
                 Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.Organisation.OrganisationName,
+                HtmlOrText = new(Model.Organisation.OrganisationName),
                 Href = Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = $"{formattedReportingYears} Reporting year",
+                HtmlOrText = new($"{formattedReportingYears} Reporting year"),
                 Href = Url.Action("ReportOverview", "ReportOverview", new { encryptedOrganisationId, reportingYear = Model.ReportingYear})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Supporting narrative"
+                HtmlOrText = new("Supporting narrative")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 
@@ -55,7 +49,7 @@
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds">
             @{ await Html.RenderPartialAsync("../Components/StatusMessages/StatusMessages", new StatusMessagesViewModel()); }
-            @(await Html.GovUkErrorSummary(ViewData.ModelState))
+            @await Html.GovUkErrorSummaryIfNeeded()
             
             <fieldset class="govuk-fieldset">
                 <legend class="govuk-fieldset__legend govuk-fieldset__legend--xl">
@@ -89,16 +83,19 @@
             </ul>
             
             <fieldset class="govuk-fieldset">
-                @(await Html.GovUkTextAreaFor(
+                @(await Html.GovUkTextareaFor(
                     m => m.LinkToOrganisationWebsite,
-                    rows: 1,
-                    labelOptions: new LabelViewModel
+                    new()
                     {
-                        Text = "Enter the web address of your supporting narrative",
-                        Classes = "govuk-label--m"
-                    },
-                    hintOptions: new HintViewModel {Text = "This must start with http:// or https://"}
-                    ))
+                        Rows = 1,
+                        Label = new()
+                        {
+                            HtmlOrText = new("Enter the web address of your supporting narrative"),
+                            Classes = ["govuk-label--m"]
+                        },
+                        Hint = new() { HtmlOrText = new("This must start with http:// or https://") }
+                    }
+                ))
 
                 <div class="govuk-inset-text">
                     <p class="govuk-body">
@@ -110,10 +107,10 @@
                 </div>
             </fieldset>
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Save and continue",
-                Classes = "govuk-!-margin-bottom-6"
+                HtmlOrText = new("Save and continue"),
+                Classes = ["govuk-!-margin-bottom-6"]
             }))
 
             <p class="govuk-body">

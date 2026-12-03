@@ -1,4 +1,4 @@
-﻿using GovUkDesignSystem.Attributes.ValidationAttributes;
+﻿using GovUkDesignSystemDotNet;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace GenderPayGap.WebUI.Models.Account

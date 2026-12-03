@@ -95,14 +95,13 @@
     <PackageReference Include="Serilog.Settings.Configuration" Version="8.0.4" />
     <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
     <PackageReference Include="Serilog.Sinks.Network" Version="2.0.2.68" />
-    <PackageReference Include="UkGovEquality.GovUkDesignSystemDotNet" Version="5.10.2.15" />
+    <PackageReference Include="UkGovEquality.GovUkDesignSystemDotNet" Version="5.10.2.19" />
     <PackageReference Include="YamlDotNet" Version="18.1.0" />
   </ItemGroup>
   
   <ItemGroup>
     <ProjectReference Include="..\GenderPayGap.Core\GenderPayGap.Core.csproj" />
     <ProjectReference Include="..\GenderPayGap.Database\GenderPayGap.Database.csproj" />
-    <PackageReference Include="CabinetOffice.GovUkDesignSystem" Version="2.0.2" />
   </ItemGroup>
   
   <ItemGroup>

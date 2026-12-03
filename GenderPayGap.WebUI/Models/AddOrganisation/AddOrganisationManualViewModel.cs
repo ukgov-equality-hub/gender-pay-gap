@@ -1,6 +1,6 @@
 ﻿using GenderPayGap.Core;
 using GenderPayGap.Database;
-using GovUkDesignSystem.Attributes.ValidationAttributes;
+using GovUkDesignSystemDotNet;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace GenderPayGap.WebUI.Models.AddOrganisation
@@ -28,31 +28,31 @@ namespace GenderPayGap.WebUI.Models.AddOrganisation
 
         public string Query { get; set; }
 
-        [GovUkValidateCharacterCount(MaxCharacters = 100, NameAtStartOfSentence = "Employer name", NameWithinSentence = "employer name")]
+        [GovUkValidateCharacterCount(Limit = 100, Units = CharacterCountMaxLengthUnit.Characters, NameAtStartOfSentence = "Employer name", NameWithinSentence = "employer name")]
         public string OrganisationName { get; set; }
 
-        [GovUkValidateCharacterCount(MaxCharacters = 30, NameAtStartOfSentence = "PO Box", NameWithinSentence = "PO Box")]
+        [GovUkValidateCharacterCount(Limit = 30, Units = CharacterCountMaxLengthUnit.Characters, NameAtStartOfSentence = "PO Box", NameWithinSentence = "PO Box")]
         public string PoBox { get; set; }
         
-        [GovUkValidateCharacterCount(MaxCharacters = 100, NameAtStartOfSentence = "Address line", NameWithinSentence = "address line")]
+        [GovUkValidateCharacterCount(Limit = 100, Units = CharacterCountMaxLengthUnit.Characters, NameAtStartOfSentence = "Address line", NameWithinSentence = "address line")]
         public string Address1 { get; set; }
 
-        [GovUkValidateCharacterCount(MaxCharacters = 100, NameAtStartOfSentence = "Address line", NameWithinSentence = "address line")]
+        [GovUkValidateCharacterCount(Limit = 100, Units = CharacterCountMaxLengthUnit.Characters, NameAtStartOfSentence = "Address line", NameWithinSentence = "address line")]
         public string Address2 { get; set; }
 
-        [GovUkValidateCharacterCount(MaxCharacters = 100, NameAtStartOfSentence = "Address line", NameWithinSentence = "address line")]
+        [GovUkValidateCharacterCount(Limit = 100, Units = CharacterCountMaxLengthUnit.Characters, NameAtStartOfSentence = "Address line", NameWithinSentence = "address line")]
         public string Address3 { get; set; }
 
-        [GovUkValidateCharacterCount(MaxCharacters = 100, NameAtStartOfSentence = "Town or city", NameWithinSentence = "town or city")]
+        [GovUkValidateCharacterCount(Limit = 100, Units = CharacterCountMaxLengthUnit.Characters, NameAtStartOfSentence = "Town or city", NameWithinSentence = "town or city")]
         public string TownCity { get; set; }
 
-        [GovUkValidateCharacterCount(MaxCharacters = 100, NameAtStartOfSentence = "County", NameWithinSentence = "county")]
+        [GovUkValidateCharacterCount(Limit = 100, Units = CharacterCountMaxLengthUnit.Characters, NameAtStartOfSentence = "County", NameWithinSentence = "county")]
         public string County { get; set; }
 
-        [GovUkValidateCharacterCount(MaxCharacters = 100, NameAtStartOfSentence = "Country", NameWithinSentence = "country")]
+        [GovUkValidateCharacterCount(Limit = 100, Units = CharacterCountMaxLengthUnit.Characters, NameAtStartOfSentence = "Country", NameWithinSentence = "country")]
         public string Country { get; set; }
 
-        [GovUkValidateCharacterCount(MaxCharacters = 20, NameAtStartOfSentence = "Postcode", NameWithinSentence = "postcode")]
+        [GovUkValidateCharacterCount(Limit = 20, Units = CharacterCountMaxLengthUnit.Characters, NameAtStartOfSentence = "Postcode", NameWithinSentence = "postcode")]
         public string PostCode { get; set; }
 
         public AddOrganisationIsUkAddress? IsUkAddress { get; set; }

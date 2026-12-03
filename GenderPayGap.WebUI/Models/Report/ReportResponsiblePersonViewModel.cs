@@ -1,5 +1,5 @@
 ﻿using GenderPayGap.Database;
-using GovUkDesignSystem.Attributes.ValidationAttributes;
+using GovUkDesignSystemDotNet;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace GenderPayGap.WebUI.Models.Report
@@ -15,17 +15,17 @@ namespace GenderPayGap.WebUI.Models.Report
         public bool IsEditingSubmittedReturn { get; set; }
         public bool IsEditingForTheFirstTime { get; set; }
         
-        [GovUkValidateCharacterCount(MaxCharacters = 50, 
+        [GovUkValidateCharacterCount(Limit = 50, Units = CharacterCountMaxLengthUnit.Characters,
             NameAtStartOfSentence = "The responsible person first name",
             NameWithinSentence = "the responsible person first name")]
         public string ResponsiblePersonFirstName { get; set; }
         
-        [GovUkValidateCharacterCount(MaxCharacters = 50, 
+        [GovUkValidateCharacterCount(Limit = 50, Units = CharacterCountMaxLengthUnit.Characters,
             NameAtStartOfSentence = "The responsible person last name",
             NameWithinSentence = "the responsible person last name")]
         public string ResponsiblePersonLastName { get; set; }
         
-        [GovUkValidateCharacterCount(MaxCharacters = 100,
+        [GovUkValidateCharacterCount(Limit = 100, Units = CharacterCountMaxLengthUnit.Characters,
             NameAtStartOfSentence = "The responsible person job title",
             NameWithinSentence = "the responsible person job title")]
         public string ResponsiblePersonJobTitle { get; set; }

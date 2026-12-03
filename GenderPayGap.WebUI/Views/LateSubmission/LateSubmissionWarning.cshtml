@@ -1,6 +1,5 @@
 ﻿@using GenderPayGap.Core.Helpers
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Report.LateSubmissionWarningViewModel
 
 @{
@@ -13,30 +12,29 @@
 
 @section BeforeMain {
     @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+        List<CrumbViewModel> crumbs = [
+            new()
             {
-                Text = "Manage Employers",
+                HtmlOrText = new("Manage Employers"),
                 Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.Organisation.OrganisationName,
+                HtmlOrText = new(Model.Organisation.OrganisationName),
                 Href = Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = $"Reporting year {formattedReportingYears}"
+                HtmlOrText = new($"Reporting year {formattedReportingYears}")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Late submission warning"
+                HtmlOrText = new("Late submission warning")
             }
-        };
+        ];
     }
 
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
+    @(await Html.GovUkBreadcrumbs(new()
     {
         Crumbs = crumbs
     }))
@@ -70,10 +68,10 @@
             <li>reporting for the first time</li>
         </ul>
 
-        @await Html.GovUkButton(new ButtonViewModel
+        @await Html.GovUkButton(new()
         {
-            Text = "Continue",
-            Classes = "govuk-!-margin-bottom-6 govuk-!-margin-top-6",
+            HtmlOrText = new("Continue"),
+            Classes = ["govuk-!-margin-bottom-6", "govuk-!-margin-top-6"],
             Href = Url.Action("ReportOverview", "ReportOverview", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})
         })
 

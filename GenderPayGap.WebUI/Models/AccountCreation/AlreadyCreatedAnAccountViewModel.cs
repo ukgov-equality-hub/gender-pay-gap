@@ -5,7 +5,7 @@ namespace GenderPayGap.WebUI.Models.AccountCreation;
 public class AlreadyCreatedAnAccountViewModel 
 {
 
-    [GovUkValidateRequired(ErrorMessage = "You must select whether you have already created your user account")]
+    [GovUkValidateRequired(ErrorMessageIfMissing = "You must select whether you have already created your user account")]
     public HaveYouAlreadyCreatedYourUserAccount? HaveYouAlreadyCreatedYourUserAccount { get; set; }
 
 }

@@ -2,8 +2,7 @@
 @using GenderPayGap.Database.Models
 @using GenderPayGap.WebUI.Helpers
 @using GenderPayGap.WebUI.Models.Admin
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @using Newtonsoft.Json
 @model GenderPayGap.WebUI.Models.Admin.AdminSectorHistoryViewModel;
 
@@ -12,30 +11,25 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Admin",
-                Href = Url.Action("AdminHomepage", "AdminHomepage")
+                HtmlOrText = new("Admin"),
+                Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.Organisation.OrganisationName,
+                HtmlOrText = new(Model.Organisation.OrganisationName),
                 Href = Url.Action("ViewOrganisation", "AdminViewOrganisation", new {id = Model.Organisation.OrganisationId})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Sector history"
+                HtmlOrText = new("Sector history")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
@@ -53,10 +47,10 @@
         {
             @if (Model.Organisation.Status == OrganisationStatuses.Retired || Model.Organisation.Status == OrganisationStatuses.Active || Model.Organisation.Status == OrganisationStatuses.Deleted)
             {
-                @await Html.GovUkButton(new ButtonViewModel
+                @await Html.GovUkButton(new()
                 {
                     Href = Url.Action("ChangeSectorGet", "AdminOrganisationSector", new {id = Model.Organisation.OrganisationId}),
-                    Text = "Change sector"
+                    HtmlOrText = new("Change sector")
                 })
             }
             else

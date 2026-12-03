@@ -1,6 +1,5 @@
 @using GenderPayGap.Core.Helpers
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.ReportStarting.ReportStartingViewModel
 
 @{
@@ -11,30 +10,25 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Manage employers",
+                HtmlOrText = new("Manage employers"),
                 Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.Organisation.OrganisationName,
+                HtmlOrText = new(Model.Organisation.OrganisationName),
                 Href = Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = $"{formattedReportingYears} reporting year"
+                HtmlOrText = new($"{formattedReportingYears} reporting year")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row" xmlns="http://www.w3.org/1999/html">
@@ -76,29 +70,32 @@
         <ul class="govuk-body govuk-list--bullet">
             <li>
                 <a href="https://www.gov.uk/government/publications/gender-pay-gap-reporting-guidance-for-employers/what-to-report"
-                   target="_blank" rel="noopener">
+                   target="_blank" rel="noopener"
+                   class="govuk-link">
                     what to report (opens in a new tab)
                 </a>
             </li>
             <li>
                 <a href="https://www.gov.uk/government/publications/gender-pay-gap-reporting-guidance-for-employers/preparing-your-data"
-                   target="_blank" rel="noopener">
+                   target="_blank" rel="noopener"
+                   class="govuk-link">
                     preparing your data (opens in a new tab)
                 </a>
             </li>
             <li>
                 <a href="https://www.gov.uk/government/publications/gender-pay-gap-reporting-guidance-for-employers/making-your-calculations"
-                   target="_blank" rel="noopener">
+                   target="_blank" rel="noopener"
+                   class="govuk-link">
                     making your calculations (opens in a new tab)
                 </a>
             </li>
         </ul>
         
-        @await Html.GovUkButton(new ButtonViewModel
+        @await Html.GovUkButton(new()
         {
-            Text = "Continue",
-            Classes = "govuk-!-margin-top-6",
-            Href = @Url.Action("ReportSizeOfOrganisationGet", "ReportSizeOfOrganisation", new {encryptedOrganisationId, Model.ReportingYear})
+            HtmlOrText = new("Continue"),
+            Classes = ["govuk-!-margin-top-6"],
+            Href = Url.Action("ReportSizeOfOrganisationGet", "ReportSizeOfOrganisation", new {encryptedOrganisationId, Model.ReportingYear})
         })
         
     </div>

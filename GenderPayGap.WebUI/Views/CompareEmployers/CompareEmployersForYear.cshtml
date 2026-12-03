@@ -5,8 +5,7 @@
 @using GenderPayGap.WebUI.Helpers
 @using GenderPayGap.WebUI.Models.ViewReports
 @using GenderPayGap.WebUI.Services
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @model GenderPayGap.WebUI.Models.Compare.CompareEmployersForYearViewModel
 
@@ -20,33 +19,32 @@
 
 @section BeforeMain {
     @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+        List<CrumbViewModel> crumbs = [
+            new()
             {
-                Text = "Homepage",
+                HtmlOrText = new("Homepage"),
                 Href = Url.Action("Index", "Homepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Search and compare",
+                HtmlOrText = new("Search and compare"),
                 Href = Url.Action("SearchPage", "Search")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Employer comparison",
+                HtmlOrText = new("Employer comparison"),
                 Href = Model.CameFromShareLink
                     ?Url.Action("CompareEmployersNoYear", "CompareEmployers", new {employers = commaSeparatedListOfOrganisationIds})
                     :Url.Action("CompareEmployersNoYear", "CompareEmployers")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = $"{reportingYearFormatted} reporting year"
+                HtmlOrText = new($"{reportingYearFormatted} reporting year")
             }
-        };
+        ];
     }
 
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
+    @(await Html.GovUkBreadcrumbs(new()
     {
         Crumbs = crumbs
     }))

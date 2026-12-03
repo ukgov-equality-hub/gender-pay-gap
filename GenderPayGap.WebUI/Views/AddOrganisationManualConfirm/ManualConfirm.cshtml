@@ -1,8 +1,7 @@
 @using GenderPayGap.Database
 @using GenderPayGap.WebUI.Helpers
 @using GenderPayGap.WebUI.Models.AddOrganisation
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.AddOrganisation.AddOrganisationManualViewModel
 @{
     ViewBag.Title = "Confirm your employer's details - Gender pay gap service";
@@ -28,9 +27,9 @@
             backLinkHref = Url.Action("ManualAddress", "AddOrganisationManualAddress", Model);
         }
     }
-    @await Html.GovUkBackLink(new BackLinkViewModel
+    @await Html.GovUkBackLink(new()
     {
-        Text = "Back",
+        HtmlOrText = new("Back"),
         Href = backLinkHref,
 
         // Note: some of the "Back" links in this journey can't use the default browser behaviour
@@ -42,7 +41,33 @@
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
 
-        @(await Html.GovUkErrorSummary(ViewData.ModelState))
+        @{
+            var errorSummary = new ErrorSummaryViewModel { Title = new("There is a problem") };
+            foreach (var entry in ViewData.ModelState)
+            {
+                string href = entry.Key switch
+                {
+                    nameof(Model.OrganisationName) => "#edit-organisation-name",
+                    nameof(Model.PoBox) or nameof(Model.Address1) or nameof(Model.Address2) or nameof(Model.Address3)
+                        or nameof(Model.TownCity) or nameof(Model.County) or nameof(Model.Country) or nameof(Model.PostCode)
+                        or nameof(Model.IsUkAddress) => "#edit-address",
+                    nameof(Model.Sector) => "#edit-sector",
+                    _ => null
+                };
+                foreach (var error in entry.Value.Errors)
+                {
+                    errorSummary.Errors.Add(new ErrorSummaryItemViewModel
+                    {
+                        Href = href,
+                        HtmlOrText = new(error.ErrorMessage)
+                    });
+                }
+            }
+        }
+        @if (errorSummary.Errors.Count > 0)
+        {
+            @await Html.GovUkErrorSummary(errorSummary)
+        }
 
         <h1 class="govuk-heading-xl">
             Confirm your employer's details
@@ -81,7 +106,7 @@
                             Model.Validate = null; // Required to make the "edit" link work correctly
                             Model.Editing = true; // Required to make the "edit" link work correctly
                         }
-                        <a href="@(Url.Action("ManualName", "AddOrganisationManualName", Model))"
+                        <a id="edit-organisation-name" href="@(Url.Action("ManualName", "AddOrganisationManualName", Model))"
                            class="govuk-link">
                             edit
                             <span class="govuk-visually-hidden">employer name</span>
@@ -157,7 +182,7 @@
                             Model.Validate = null; // Required to make the "edit" link work correctly
                             Model.Editing = true; // Required to make the "edit" link work correctly
                         }
-                        <a href="@(Url.Action("ManualAddress", "AddOrganisationManualAddress", Model))"
+                        <a id="edit-address" href="@(Url.Action("ManualAddress", "AddOrganisationManualAddress", Model))"
                            class="govuk-link">
                             edit
                             <span class="govuk-visually-hidden">registered address</span>
@@ -196,7 +221,7 @@
                             Model.Validate = null; // Required to make the "edit" link work correctly
                             Model.Editing = true; // Required to make the "edit" link work correctly
                         }
-                        <a href="@Url.Action("ManualChooseSector", "AddOrganisationManualChooseSector", Model)"
+                        <a id="edit-sector" href="@Url.Action("ManualChooseSector", "AddOrganisationManualChooseSector", Model)"
                            class="govuk-link">
                             edit
                             <span class="govuk-visually-hidden">sector</span>
@@ -269,10 +294,10 @@
             }
         }
 
-        @(await Html.GovUkButton(new ButtonViewModel
+        @(await Html.GovUkButton(new()
         {
-            Text = "Confirm",
-            Classes = "govuk-!-margin-bottom-4",
+            HtmlOrText = new("Confirm"),
+            Classes = ["govuk-!-margin-bottom-4"],
             Disabled = !ViewData.ModelState.IsValid
         }))
 

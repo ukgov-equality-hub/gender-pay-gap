@@ -51,7 +51,7 @@
                 var error = ModelErrorHelper.GetErrorMessage(ViewData.ModelState, nameof(Model.SelectedPublicSectorTypeId));
                 ErrorMessageViewModel errorMessageViewModel = error != null ? new ErrorMessageViewModel {HtmlOrText = new(error)} : null;
             }
-            @(await Html.GovUkRadios(new RadiosViewModel
+            @(await Html.GovUkRadios(new()
             {
                 Name = nameof(AdminChangePublicSectorClassificationViewModel.SelectedPublicSectorTypeId),
                 Fieldset = new FieldsetViewModel

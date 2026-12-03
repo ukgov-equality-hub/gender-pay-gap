@@ -184,7 +184,7 @@
                                 <td class="govuk-table__cell">
                                     @if (year.CurrentScope != ScopeStatuses.OutOfScope)
                                     {
-                                        @await Html.GovUkCheckboxItem(new CheckboxItemViewModel
+                                        @await Html.GovUkCheckboxItem(new()
                                         {
                                             Id = Html.IdFor(m => m.Years[i].MarkAsOutOfScope),
                                             Name = Html.NameFor(m => m.Years[i].MarkAsOutOfScope),

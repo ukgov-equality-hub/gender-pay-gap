@@ -1,6 +1,5 @@
 ﻿@using GenderPayGap.Core
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @{
     ViewBag.Title = "Privacy policy - Gender pay gap service";
 }
@@ -230,9 +229,9 @@
             <form method="post" action="@Url.Action("PrivacyPolicyPost", "PrivacyPolicy")">
                 @Html.AntiForgeryToken()
                 <div class="govuk-form-group">
-                    @(await Html.GovUkButton(new ButtonViewModel
+                    @(await Html.GovUkButton(new()
                     {
-                        Text = "Continue"
+                        HtmlOrText = new("Continue")
                     }))
                 </div>
             </form>

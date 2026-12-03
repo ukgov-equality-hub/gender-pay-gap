@@ -1,6 +1,4 @@
-using GovUkDesignSystem.Attributes.ValidationAttributes;
-using GovUkDesignSystem.ModelBinders;
-using Microsoft.AspNetCore.Mvc;
+using GovUkDesignSystemDotNet;
 
 namespace GenderPayGap.WebUI.Models.Admin
 {
@@ -10,7 +8,6 @@ namespace GenderPayGap.WebUI.Models.Admin
         [GovUkValidateRequired(ErrorMessageIfMissing = "Enter an email address")]
         public string EmailAddress { get; set; }
 
-        [ModelBinder(typeof(GovUkCheckboxBoolBinder))]
         public bool ReadOnly { get; set; }
 
     }

@@ -1,4 +1,4 @@
-﻿using GovUkDesignSystem.Attributes.ValidationAttributes;
+﻿using GovUkDesignSystemDotNet;
 
 namespace GenderPayGap.WebUI.Models.AddOrganisation
 {

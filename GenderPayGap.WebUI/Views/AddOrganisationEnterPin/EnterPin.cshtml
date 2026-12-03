@@ -1,6 +1,5 @@
 ﻿@using GenderPayGap.Core
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Report.AddOrganisationEnterPinViewModel
 
 @{
@@ -8,35 +7,30 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Manage Employers",
+                HtmlOrText = new("Manage Employers"),
                 Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.UserOrganisation.Organisation.OrganisationName
+                HtmlOrText = new(Model.UserOrganisation.Organisation.OrganisationName)
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Enter PIN"
-            },
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+                HtmlOrText = new("Enter PIN")
+            }
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
         
-        @(await Html.GovUkErrorSummary(ViewData.ModelState))
+        @(await Html.GovUkErrorSummaryIfNeeded())
 
         <h1 class="govuk-heading-xl govuk-!-margin-bottom-6">
             Enter PIN
@@ -76,20 +70,23 @@
 
                 @(await Html.GovUkTextInputFor(
                     m => m.Pin,
-                    labelOptions: new LabelViewModel
+                    new()
                     {
-                        Text = "Enter the PIN that we sent you for this organisation",
-                        Classes = "govuk-label--s"
-                    },
-                    autocomplete: "organization",
-                    classes: "govuk-input--width-10"
+                        Label = new()
+                        {
+                            HtmlOrText = new("Enter the PIN that we sent you for this organisation"),
+                            Classes = ["govuk-label--s"]
+                        },
+                        Autocomplete = "organization",
+                        Classes = ["govuk-input--width-10"]
+                    }
                     ))
             </fieldset>
             
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Activate and continue",
-                Classes = "govuk-!-margin-bottom-3"
+                HtmlOrText = new("Activate and continue"),
+                Classes = ["govuk-!-margin-bottom-3"]
             }))
 
             <p class="govuk-body">

@@ -1,5 +1,4 @@
-﻿@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+﻿@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Account.ChangeContactPreferencesViewModel
 
 @{
@@ -7,30 +6,25 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Manage Account",
+                HtmlOrText = new("Manage Account"),
                 Href = Url.Action("ManageAccountGet", "ManageAccount")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Contact Preferences"
+                HtmlOrText = new("Contact Preferences")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-        @(await Html.GovUkErrorSummary(ViewData.ModelState))
+        @await Html.GovUkErrorSummaryIfNeeded()
         
         <h1 class="govuk-heading-xl">
             Change your contact preferences
@@ -41,25 +35,30 @@
             
             @(await Html.GovUkCheckboxItemFor(
                 m => m.SendUpdates,
-                labelOptions: new LabelViewModel
+                new()
                 {
-                    Text = "I would like to receive information about webinars, events, and new guidance"
+                    Label = new()
+                    {
+                        HtmlOrText = new("I would like to receive information about webinars, events, and new guidance")
+                    }
                 }
             ))
             
             @(await Html.GovUkCheckboxItemFor(
                 m => m.AllowContact,
-                labelOptions: new LabelViewModel
+                new()
                 {
-                    Text = "I'm happy to be contacted for feedback on this service and take part in gender pay gap surveys"
+                    Label = new()
+                    {
+                        HtmlOrText = new("I'm happy to be contacted for feedback on this service and take part in gender pay gap surveys")
+                    }
                 }
-            
             ))
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Confirm",
-                Classes = "govuk-!-margin-bottom-4 govuk-!-margin-top-4",
+                HtmlOrText = new("Confirm"),
+                Classes = ["govuk-!-margin-bottom-4", "govuk-!-margin-top-4"],
                 PreventDoubleClick = true
             }))
 

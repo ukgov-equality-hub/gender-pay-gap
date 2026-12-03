@@ -1,5 +1,4 @@
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Admin.AdminChangeTypeOfAdminUserViewModel
 
 @{
@@ -7,51 +6,48 @@
 }
 
 @section BeforeMain {
-    @{
-        var crumbs = new List<CrumbViewModel>
-        {
-            new CrumbViewModel
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs = [
+            new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Admin users",
+                HtmlOrText = new("Admin users"),
                 Href = Url.Action("ViewAdminUsers", "AdminManageAdminUsers")
             },
-            new CrumbViewModel
+            new()
             {
-                Text = Model.User.Fullname,
+                HtmlOrText = new(Model.User.Fullname),
                 Href = Url.Action("ViewUser", "AdminViewUser", new {id = Model.User.UserId})
             },
-            new CrumbViewModel
+            new()
             {
-                Text = "Change type of admin user"
+                HtmlOrText = new("Change type of admin user")
             }
-        };
-    }
-
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        ]
+    })
 }
-
-<span class="govuk-caption-xl">Administration</span>
-<h1 class="govuk-heading-xl">
-    Change type of admin user
-    <br/>
-    <span class="govuk-!-font-size-27">
-        for @(Model.User.Fullname)
-    </span>
-</h1>
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
+
+        <span class="govuk-caption-xl">Administration</span>
+        <h1 class="govuk-heading-xl">
+            Change type of admin user
+            <br/>
+            <span class="govuk-!-font-size-27">
+                for @(Model.User.Fullname)
+            </span>
+        </h1>
+        
+        @await Html.GovUkErrorSummaryIfNeeded()
+        
         <form method="POST" action="@Url.Action("ChangeTypeOfAdminUserPost", "AdminManageAdminUsers", new {userId = Model.User.UserId})">
             @(Html.AntiForgeryToken())
-            @await Html.GovUkErrorSummary(ViewData.ModelState)
 
             <table class="govuk-table">
                 <tbody class="govuk-table__body">
@@ -66,18 +62,22 @@
                 </tbody>
             </table>
             
-            @(await Html.GovUkCheckboxFromBoolFor(
+            @(await Html.GovUkCheckboxItemFor(
                 m => m.ReadOnly,
-                label: new LabelViewModel
+                new()
                 {
-                    Text = "Make this admin user Read-Only"
-                }))
+                    Label = new()
+                    {
+                        HtmlOrText = new("Make this admin user Read-Only")
+                    }
+                }
+            ))
 
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Save",
-                Classes = "govuk-!-margin-bottom-4"
+                HtmlOrText = new("Save"),
+                Classes = ["govuk-!-margin-bottom-4"]
             }))
 
             <p class="govuk-body">

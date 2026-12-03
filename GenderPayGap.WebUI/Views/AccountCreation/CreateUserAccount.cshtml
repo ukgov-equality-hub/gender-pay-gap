@@ -167,7 +167,7 @@
                         Label = new() { HtmlOrText = new("I'm happy to be contacted for feedback on this service and take part in gender pay gap surveys") }
                     }))
                 
-                @(await Html.GovUkButton(new ButtonViewModel
+                @(await Html.GovUkButton(new()
                 {
                     HtmlOrText = new ("Save and Continue"),
                     Classes = ["govuk-!-margin-top-9"],

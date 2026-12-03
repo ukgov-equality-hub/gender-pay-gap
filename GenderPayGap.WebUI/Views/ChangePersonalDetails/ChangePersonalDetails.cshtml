@@ -1,6 +1,5 @@
 ﻿@using GenderPayGap.WebUI.Helpers
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @model GenderPayGap.WebUI.Models.Account.ChangePersonalDetailsViewModel
 
@@ -11,34 +10,31 @@
 @section BeforeMain {
     @{
         var crumbs = new List<CrumbViewModel>();
-        @if (User.IsInRole(LoginRoles.GpgAdmin))
+        if (User.IsInRole(LoginRoles.GpgAdmin))
         {
-            crumbs.Add(new CrumbViewModel
+            crumbs.Add(new()
             {
-                Text = "Admin",
+                HtmlOrText = new("Admin"),
                 Href = Url.Action("AdminHomePage", "AdminHomepage")
             });
         }
-        crumbs.Add(new CrumbViewModel
+        crumbs.Add(new()
         {
-            Text = "Manage account",
+            HtmlOrText = new("Manage account"),
             Href = Url.Action("ManageAccountGet", "ManageAccount")
         });
-        crumbs.Add(new CrumbViewModel
+        crumbs.Add(new()
         {
-            Text = "Personal details"
+            HtmlOrText = new("Personal details")
         });
-    }
 
-    @(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-    {
-        Crumbs = crumbs
-    }))
+        @(await Html.GovUkBreadcrumbs(new() { Crumbs = crumbs }))
+    }
 }
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-        @(await Html.GovUkErrorSummary(ViewData.ModelState))
+        @await Html.GovUkErrorSummaryIfNeeded()
         
         <h1 class="govuk-heading-xl">
             Change your personal details
@@ -49,36 +45,48 @@
 
             @(await Html.GovUkTextInputFor(
                 m => m.FirstName,
-                labelOptions: new LabelViewModel {Text = "First name"},
-                autocomplete: "given-name",
-                classes: "govuk-input--width-20"
-                ))
+                new()
+                {
+                    Label = new() { HtmlOrText = new("First name") },
+                    Autocomplete = "given-name",
+                    Classes = ["govuk-input--width-20"]
+                }
+            ))
 
             @(await Html.GovUkTextInputFor(
                 m => m.LastName,
-                labelOptions: new LabelViewModel {Text = "Last name"},
-                autocomplete: "family-name",
-                classes: "govuk-input--width-20"
-                ))
+                new()
+                {
+                    Label = new() { HtmlOrText = new("Last name") },
+                    Autocomplete = "family-name",
+                    Classes = ["govuk-input--width-20"]
+                }
+            ))
 
             @(await Html.GovUkTextInputFor(
                 m => m.JobTitle,
-                labelOptions: new LabelViewModel {Text = "Job title"},
-                autocomplete: "organization-title",
-                classes: "govuk-input--width-20"
-                ))
+                new()
+                {
+                    Label = new() { HtmlOrText = new("Job title") },
+                    Autocomplete = "organization-title",
+                    Classes = ["govuk-input--width-20"]
+                }
+            ))
 
             @(await Html.GovUkTextInputFor(
                 m => m.ContactPhoneNumber,
-                labelOptions: new LabelViewModel {Text = "Contact phone number"},
-                autocomplete: "tel",
-                classes: "govuk-input--width-20"
-                ))
+                new()
+                {
+                    Label = new() { HtmlOrText = new("Contact phone number") },
+                    Autocomplete = "tel",
+                    Classes = ["govuk-input--width-20"]
+                }
+            ))
 
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Confirm",
-                Classes = "govuk-!-margin-bottom-4",
+                HtmlOrText = new("Confirm"),
+                Classes = ["govuk-!-margin-bottom-4"],
                 PreventDoubleClick = true
             }))
 

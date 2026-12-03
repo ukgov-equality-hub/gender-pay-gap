@@ -1,6 +1,5 @@
 ﻿@using GenderPayGap.Core.Helpers
-@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.Database.Return
 
 @{
@@ -56,9 +55,9 @@
         <form method="post"
               action="@Url.Action("ReportCompleteFinishAndSignOut", "ReportConfirmation")">
             @(Html.AntiForgeryToken())
-            @(await Html.GovUkButton(new ButtonViewModel
+            @(await Html.GovUkButton(new()
             {
-                Text = "Sign out"
+                HtmlOrText = new("Sign out")
             }))
             
             <p class="govuk-body govuk-!-margin-bottom-4">

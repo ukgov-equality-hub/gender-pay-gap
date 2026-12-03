@@ -1,26 +1,22 @@
-﻿@using GovUkDesignSystem
-@using GovUkDesignSystem.GovUkDesignSystemComponents
-@{
-    var crumbs = new List<CrumbViewModel>
-    {
-        new CrumbViewModel
+﻿@using GovUkDesignSystemDotNet
+@model string
+
+@await Html.GovUkBreadcrumbs(new()
+{
+    Crumbs = [
+        new()
         {
-            Text = "Admin",
+            HtmlOrText = new("Admin"),
             Href = Url.Action("AdminHomePage", "AdminHomepage")
         },
-        new CrumbViewModel
+        new()
         {
-            Text = "Database integrity checks",
+            HtmlOrText = new("Database integrity checks"),
             Href = Url.Action("DatabaseIntegrityChecks", "AdminDatabaseIntegrityChecks")
         },
-        new CrumbViewModel
+        new()
         {
-            Text = Model
+            HtmlOrText = new(Model)
         }
-    };
-}
-
-@(await Html.GovUkBreadcrumbs(new BreadcrumbsViewModel
-{
-    Crumbs = crumbs
-}))
+    ]
+})

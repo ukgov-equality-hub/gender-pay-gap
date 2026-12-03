@@ -26,8 +26,8 @@ namespace GenderPayGap.WebUI.Models.Report
     {
         public Func<object, object> Title { get; set; }
         
-        public IHtmlContent LeftValue { get; set; }
+        public string LeftValue { get; set; }
         
-        public IHtmlContent RightValue { get; set; }
+        public string RightValue { get; set; }
     }
 }
