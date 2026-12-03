@@ -220,6 +220,23 @@ public class ActionPlanController: Controller
                actionInActionPlan?.SupportingText != viewModel.SupportingText;
     }
 
+    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action-intro")]
+    public IActionResult CustomActionIntroGet(string encryptedOrganisationId, int reportingYear)
+    {
+        long organisationId = ControllerHelper.DecryptOrganisationIdOrThrow404(encryptedOrganisationId);
+        ControllerHelper.ThrowIfUserAccountRetiredOrEmailNotVerified(User, dataRepository);
+        ControllerHelper.ThrowIfUserDoesNotHavePermissionsForGivenOrganisation(User, dataRepository, organisationId);
+        ControllerHelper.ThrowIfReportingYearIsOutsideOfRange(reportingYear, organisationId, dataRepository);
+
+        var viewModel = new ActionPlanIntroViewModel
+        {
+            Organisation = dataRepository.Get<Organisation>(organisationId),
+            ReportingYear = reportingYear
+        };
+
+        return View("CustomActionIntro", viewModel);
+    }
+    
     [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/supporting-narrative-and-link")]
     public IActionResult ActionPlanSupportingNarrativeAndLinkGet(string encryptedOrganisationId, int reportingYear)
     {

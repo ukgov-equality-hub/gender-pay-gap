@@ -1,0 +1,94 @@
+@using GenderPayGap.Core.Helpers
+@using GovUkDesignSystemDotNet
+@model GenderPayGap.WebUI.Models.ActionPlans.ActionPlanIntroViewModel
+
+@{
+    string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
+    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriod(Model.ReportingYear);
+
+    ViewBag.Title = $"Create a new action - Action Plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
+}
+
+@section BeforeMain {
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs =
+        [
+            new()
+            {
+                HtmlOrText = new("Manage Employers"),
+                Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
+            },
+            new()
+            {
+                HtmlOrText = new(Model.Organisation.OrganisationName),
+                Href = Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})
+            },
+            new()
+            {
+                HtmlOrText = new($"Action plan {formattedReportingYears}"),
+                Href = Url.Action("ActionPlanTaskListGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})
+            },
+            new()
+            {
+                HtmlOrText = new("Create a custom action"),
+            }
+        ]
+    })
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-9">
+        
+        <h1 class="govuk-heading-xl">
+            Create a custom action
+        </h1>
+        <p class="govuk-body">
+            Create your own custom action to reduce your gender pay gap and support employees experiencing menopause.
+        </p>
+
+        <h2 class="govuk-heading-m">
+            Before you start
+        </h2>
+        <p class="govuk-body">
+            Make sure you have read our list of
+            <a href="https://www.gov.uk/government/collections/action-plans-list-of-actions"
+               class="govuk-link">
+                18 evidence-informed actions</a>
+            on:
+        </p>
+        <ul class="govuk-list govuk-list--bullet">
+            <li>recruiting, developing and promoting staff</li>
+            <li>building diversity into your organisation</li>
+            <li>increasing transparency</li>
+            <li>supporting employees experiencing menopause</li>
+        </ul>
+        <p class="govuk-body">
+            Make sure you have prepared the content for each custom action. The custom action must:
+        </p>
+        <ul class="govuk-list govuk-list--bullet">
+            <li>address your gender pay gap or support employees experiencing menopause</li>
+            <li>have a title and description of its purpose and goals</li>
+            <li>include supporting text which explains why you chose it and how you will track its progress</li>
+            <li>include evidence of how the action is effective</li>
+        </ul>
+        <div class="govuk-inset-text">
+            Read more about
+            <a href="#"
+               target="_blank"
+               class="govuk-link">
+                preparing custom actions (opens in new tab)
+            </a>.
+        </div>
+        
+        <p class="govuk-body">
+            Creating custom actions is not yet available.
+        </p>
+        <p class="govuk-body">
+            <a class="govuk-link" href="@Url.Action("ActionPlanTaskListGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})">
+                Return to your action plan
+            </a>
+        </p>
+        
+    </div>
+</div>
