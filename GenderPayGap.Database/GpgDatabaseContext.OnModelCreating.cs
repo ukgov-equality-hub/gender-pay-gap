@@ -22,6 +22,10 @@ namespace GenderPayGap.Database
             modelBuilder.Entity<Feedback>().ToTable("Feedback");
             modelBuilder.Entity<AuditLog>().ToTable("AuditLogs");
             modelBuilder.Entity<ReminderEmail>().ToTable("ReminderEmails");
+            modelBuilder.Entity<ActionPlan>().ToTable("ActionPlans");
+            modelBuilder.Entity<ActionInActionPlan>().ToTable("ActionsInActionPlans");
+            modelBuilder.Entity<CustomAction>().ToTable("CustomActions");
+            modelBuilder.Entity<CustomActionEvidence>().ToTable("CustomActionEvidences");
 
             #region OrganisationAddress
 
@@ -287,9 +291,42 @@ namespace GenderPayGap.Database
                     entity.HasIndex(e => e.NewStatus);
 
                     entity.HasOne(actionInActionPlan => actionInActionPlan.ActionPlan)
-                        .WithMany(ActionPlan => ActionPlan.ActionsInActionPlans)
+                        .WithMany(actionPlan => actionPlan.ActionsInActionPlans)
                         .HasForeignKey(actionInActionPlan => actionInActionPlan.ActionPlanId)
                         .HasConstraintName("FK_dbo.ActionsInActionPlans_dbo.ActionPlans_ActionPlanId");
+                });
+
+            #endregion
+            
+            #region CustomAction
+
+            modelBuilder.Entity<CustomAction>(
+                entity => {
+                    entity.HasKey(e => e.CustomActionId).HasName("PK_dbo.CustomActions");
+
+                    entity.HasIndex(e => e.ActionPlanId);
+                    entity.HasIndex(e => e.NewStatus);
+
+                    entity.HasOne(customAction => customAction.ActionPlan)
+                        .WithMany(actionPlan => actionPlan.CustomActions)
+                        .HasForeignKey(customAction => customAction.ActionPlanId)
+                        .HasConstraintName("FK_dbo.CustomActions_dbo.ActionPlans_ActionPlanId");
+                });
+
+            #endregion
+
+            #region CustomActionEvidence
+
+            modelBuilder.Entity<CustomActionEvidence>(
+                entity => {
+                    entity.HasKey(e => e.CustomActionEvidenceId).HasName("PK_dbo.CustomActionEvidences");
+
+                    entity.HasIndex(e => e.CustomActionId);
+
+                    entity.HasOne(evidence => evidence.CustomAction)
+                        .WithMany(customAction => customAction.CustomActionEvidences)
+                        .HasForeignKey(evidence => evidence.CustomActionId)
+                        .HasConstraintName("FK_dbo.CustomActionEvidences_dbo.CustomActions_CustomActionId");
                 });
 
             #endregion
