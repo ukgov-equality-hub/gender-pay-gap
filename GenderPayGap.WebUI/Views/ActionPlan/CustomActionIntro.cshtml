@@ -1,12 +1,25 @@
 @using GenderPayGap.Core.Helpers
 @using GovUkDesignSystemDotNet
-@model GenderPayGap.WebUI.Models.ActionPlans.ActionPlanIntroViewModel
+@model GenderPayGap.WebUI.Models.ActionPlans.CustomActionIntroViewModel
 
 @{
     string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
     string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriod(Model.ReportingYear);
 
-    ViewBag.Title = $"Create a new action - Action Plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
+    string actionsTo;
+    switch (Model.ActionTag)
+    {
+        case ActionTag.GenderPayGap:
+            actionsTo = "address your gender pay gap";
+            break;
+        case ActionTag.Menopause:
+            actionsTo = "support employees experiencing menopause";
+            break;
+        default:
+            throw new ArgumentOutOfRangeException();
+    }
+    
+    ViewBag.Title = $"Create a new action to {actionsTo} - Action Plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
 }
 
 @section BeforeMain {
@@ -31,7 +44,7 @@
             },
             new()
             {
-                HtmlOrText = new("Create a custom action"),
+                HtmlOrText = new($"Create a custom action"),
             }
         ]
     })
@@ -41,7 +54,7 @@
     <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-9">
         
         <h1 class="govuk-heading-xl">
-            Create a custom action
+            Create a custom action to @(actionsTo)
         </h1>
         <p class="govuk-body">
             Create your own custom action to reduce your gender pay gap and support employees experiencing menopause.
@@ -82,11 +95,16 @@
         </div>
         
         <p class="govuk-body">
-            Creating custom actions is not yet available.
+            @(await Html.GovUkButton(new()
+            {
+                HtmlOrText = new HtmlOrText("Continue"),
+                Href = "#",
+                Classes = ["govuk-!-margin-bottom-0", "govuk-!-margin-top-4"]
+            }))
         </p>
         <p class="govuk-body">
             <a class="govuk-link" href="@Url.Action("ActionPlanTaskListGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})">
-                Return to your action plan
+                Cancel and return to your action plan for reporting year @(formattedReportingYears)
             </a>
         </p>
         
