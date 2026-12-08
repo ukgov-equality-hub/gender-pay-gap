@@ -1,4 +1,5 @@
 ﻿using GenderPayGap.Core;
+using GenderPayGap.Database.Models;
 using GenderPayGap.Extensions;
 using Newtonsoft.Json;
 
@@ -18,6 +19,7 @@ namespace GenderPayGap.Database
             Returns = new HashSet<Return>();
             ActionPlans = new HashSet<ActionPlan>();
             UserOrganisations = new HashSet<UserOrganisation>();
+            ActionPlanTextReviews = new HashSet<ActionPlanTextReview>();
         }
 
         [JsonProperty]
@@ -53,6 +55,7 @@ namespace GenderPayGap.Database
         public virtual ICollection<Return> Returns { get; set; }
         public virtual ICollection<ActionPlan> ActionPlans { get; set; }
         public virtual ICollection<UserOrganisation> UserOrganisations { get; set; }
+        public virtual ICollection<ActionPlanTextReview> ActionPlanTextReviews { get; set; }
 
     }
 }

@@ -1,4 +1,5 @@
 using GenderPayGap.Core;
+using GenderPayGap.Database.Models;
 using GenderPayGap.Extensions;
 using Newtonsoft.Json;
 
@@ -10,6 +11,7 @@ public partial class ActionPlan
     public ActionPlan()
     {
         ActionsInActionPlans = new HashSet<ActionInActionPlan>();
+        ActionPlanTextReviews = new HashSet<ActionPlanTextReview>();
     }
 
     [JsonProperty]
@@ -46,4 +48,5 @@ public partial class ActionPlan
     public virtual Organisation Organisation { get; set; }
 
     public virtual ICollection<ActionInActionPlan> ActionsInActionPlans { get; set; }
+    public virtual ICollection<ActionPlanTextReview> ActionPlanTextReviews { get; set; }
 }
