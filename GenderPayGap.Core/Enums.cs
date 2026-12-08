@@ -509,5 +509,27 @@ namespace GenderPayGap.Core
         Overdue,
         Due,
     }
+    
+    public enum ActionPlanTypeOfTextReviewed
+    {
+        ActionSupportingText = 1,
+        ActionPlanSupportingNarrative = 2,
+    }
+
+    public enum ActionPlanCriteriaReviewedAgainst
+    {
+        // Action - Supporting Text - why your organisation has chosen this action
+        ActionSupportingTextWhyChosen = 1,
+
+        // Action - Supporting Text - how you will track and understand that this action is improving gender equality in your organisation
+        ActionSupportingTextHowTrack = 2,
+    }
+
+    public enum ActionPlanReviewResponseMetRequirements
+    {
+        DidNotMeetRequirements,
+        PartiallyMetRequirements,
+        FullyMetRequirements
+    }
 
 }
