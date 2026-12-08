@@ -159,6 +159,56 @@ namespace GenderPayGap.Database.Migrations
                     b.ToTable("InactiveUserOrganisations");
                 });
 
+            modelBuilder.Entity("GenderPayGap.Database.Models.ActionPlanTextReview", b =>
+                {
+                    b.Property<long>("ActionPlanTextReviewId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("ActionPlanTextReviewId"));
+
+                    b.Property<long?>("ActionPlanId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("CriteriaReviewedAgainst")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("MetRequirements")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("OrganisationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Prompt")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ReportingYear")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ReviewFeedback")
+                        .HasColumnType("text");
+
+                    b.Property<string>("TextToReview")
+                        .HasColumnType("text");
+
+                    b.Property<int>("TypeOfTextReviewed")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ActionPlanTextReviewId")
+                        .HasName("PK_dbo.ActionPlanTextReviews");
+
+                    b.HasIndex("ActionPlanId");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("OrganisationId", "ReportingYear");
+
+                    b.ToTable("ActionPlanTextReviews");
+                });
+
             modelBuilder.Entity("GenderPayGap.Database.Models.AuditLog", b =>
                 {
                     b.Property<long>("AuditLogId")
@@ -1252,6 +1302,26 @@ namespace GenderPayGap.Database.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("GenderPayGap.Database.Models.ActionPlanTextReview", b =>
+                {
+                    b.HasOne("GenderPayGap.Database.ActionPlan", "ActionPlan")
+                        .WithMany("ActionPlanTextReviews")
+                        .HasForeignKey("ActionPlanId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("FK_dbo.ActionPlanTextReviews_dbo.ActionPlans_ActionPlanId");
+
+                    b.HasOne("GenderPayGap.Database.Organisation", "Organisation")
+                        .WithMany("ActionPlanTextReviews")
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired()
+                        .HasConstraintName("FK_dbo.ActionPlanTextReviews_dbo.Organisations_OrganisationId");
+
+                    b.Navigation("ActionPlan");
+
+                    b.Navigation("Organisation");
+                });
+
             modelBuilder.Entity("GenderPayGap.Database.Models.AuditLog", b =>
                 {
                     b.HasOne("GenderPayGap.Database.User", "ImpersonatedUser")
@@ -1447,11 +1517,15 @@ namespace GenderPayGap.Database.Migrations
 
             modelBuilder.Entity("GenderPayGap.Database.ActionPlan", b =>
                 {
+                    b.Navigation("ActionPlanTextReviews");
+
                     b.Navigation("ActionsInActionPlans");
                 });
 
             modelBuilder.Entity("GenderPayGap.Database.Organisation", b =>
                 {
+                    b.Navigation("ActionPlanTextReviews");
+
                     b.Navigation("ActionPlans");
 
                     b.Navigation("OrganisationAddresses");
