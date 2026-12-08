@@ -294,6 +294,33 @@ namespace GenderPayGap.Database
 
             #endregion
 
+            #region ActionPlanTextReview
+
+            modelBuilder.Entity<ActionPlanTextReview>(
+                entity => {
+                    entity.HasKey(e => e.ActionPlanTextReviewId).HasName("PK_dbo.ActionPlanTextReviews");
+
+                    entity.HasIndex(e => e.OrganisationId);
+
+                    entity.HasIndex(e => new {e.OrganisationId, e.ReportingYear});
+
+                    entity.HasIndex(e => e.ActionPlanId);
+
+                    entity.HasOne(review => review.Organisation)
+                        .WithMany(organisation => organisation.ActionPlanTextReviews)
+                        .HasForeignKey(review => review.OrganisationId)
+                        .HasConstraintName("FK_dbo.ActionPlanTextReviews_dbo.Organisations_OrganisationId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    entity.HasOne(review => review.ActionPlan)
+                        .WithMany(actionPlan => actionPlan.ActionPlanTextReviews)
+                        .HasForeignKey(review => review.ActionPlanId)
+                        .HasConstraintName("FK_dbo.ActionPlanTextReviews_dbo.ActionPlans_ActionPlanId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            #endregion
+
             #region SicCode
 
             modelBuilder.Entity<SicCode>(
@@ -510,6 +537,8 @@ namespace GenderPayGap.Database
             modelBuilder.Entity<ReminderEmail>(entity => { entity.HasIndex(e => new {e.UserId, e.SectorType, e.ReminderDate}); });
 
             #endregion
+            
+            
         }
 
     }
