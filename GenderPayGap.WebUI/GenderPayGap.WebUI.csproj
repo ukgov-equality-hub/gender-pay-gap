@@ -71,6 +71,7 @@
   <ItemGroup>
     <PackageReference Include="AngleSharp" Version="1.11.0-beta.981" />
     <PackageReference Include="AWSSDK.S3" Version="3.7.406.1" />
+    <PackageReference Include="AWSSDK.S3" Version="4.1.4" />
 
     <PackageReference Include="CsvHelper" Version="33.0.1" />
 

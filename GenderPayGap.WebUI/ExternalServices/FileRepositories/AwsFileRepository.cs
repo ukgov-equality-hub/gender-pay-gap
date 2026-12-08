@@ -109,7 +109,7 @@ namespace GenderPayGap.WebUI.ExternalServices.FileRepositories
                         filePaths.Add(fileNameWithoutDirectory);
                     }
                     request.ContinuationToken = response.NextContinuationToken;
-                } while (response.IsTruncated);
+                } while (response.IsTruncated == true);
 
                 return filePaths;
             }
