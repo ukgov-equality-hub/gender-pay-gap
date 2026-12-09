@@ -134,15 +134,8 @@ namespace GenderPayGap.Core
     }
     public static class ActionStatusExtensions
     {
-        public static string GetDisplayName(this ActionStatus actionStatus)
-        {
-            DisplayAttribute displayAttribute = actionStatus.GetType()
-                .GetMember(actionStatus.ToString())
-                .FirstOrDefault()
-                ?.GetCustomAttribute<DisplayAttribute>();
-                
-            return displayAttribute?.Name;
-        }
+        public static string GetDisplayName(this ActionStatus actionStatus) => EnumHelper.DisplayNameOf(actionStatus);
+        
         public static string GetTagColour(this ActionStatus actionStatus)
         {
             return actionStatus switch
@@ -244,15 +237,7 @@ namespace GenderPayGap.Core
     }
     public static class SectorsExtensions
     {
-        public static string GetDisplayName(this Sectors sector)
-        {
-            DisplayAttribute displayAttribute = sector.GetType()
-                .GetMember(sector.ToString())
-                .FirstOrDefault()
-                ?.GetCustomAttribute<DisplayAttribute>();
-                
-            return displayAttribute?.Name;
-        }
+        public static string GetDisplayName(this Sectors sector) => EnumHelper.DisplayNameOf(sector);
     }
     
     public enum SectorStatuses
@@ -299,15 +284,7 @@ namespace GenderPayGap.Core
 
     public static class OrganisationSizesExtensions
     {
-        public static string GetDisplayName(this OrganisationSizes organisationSize)
-        {
-            DisplayAttribute displayAttribute = organisationSize.GetType()
-                .GetMember(organisationSize.ToString())
-                .FirstOrDefault()
-                ?.GetCustomAttribute<DisplayAttribute>();
-                
-            return displayAttribute?.Name;
-        }
+        public static string GetDisplayName(this OrganisationSizes organisationSize) => EnumHelper.DisplayNameOf(organisationSize);
         
         public static string GetDisplayNameKebabCase(this OrganisationSizes organisationSize)
         {
@@ -480,18 +457,14 @@ namespace GenderPayGap.Core
 
     public static class EnumHelper
     {
-
         public static string DisplayNameOf(object obj)
         {
             return obj.GetType()
-                ?
-                .GetMember(obj.ToString())
+                ?.GetMember(obj.ToString())
                 ?.First()
-                ?
-                .GetCustomAttribute<DisplayAttribute>()
+                ?.GetCustomAttribute<DisplayAttribute>()
                 ?.Name;
         }
-
     }
 
     public static class CookieNames
@@ -518,18 +491,41 @@ namespace GenderPayGap.Core
 
     public enum ActionPlanCriteriaReviewedAgainst
     {
-        // Action - Supporting Text - why your organisation has chosen this action
-        ActionSupportingTextWhyChosen = 1,
+        // Action - Supporting Text - New or In Progress - why your organisation has chosen this action
+        [Display(Name = "Why your organisation has chosen this action")]
+        ActionSupportingTextNewInProgressWhyChosen = 1,
 
-        // Action - Supporting Text - how you will track and understand that this action is improving gender equality in your organisation
-        ActionSupportingTextHowTrack = 2,
+        // Action - Supporting Text - New or In Progress - how you will track and understand that this action is improving gender equality in your organisation
+        [Display(Name = "How you will track and understand that this action is improving gender equality in your organisation")]
+        ActionSupportingTextNewInProgressHowTrack = 2,
+        
+        // Action - Supporting Text - Embedded - how your organisation implemented this action
+        [Display(Name = "How your organisation implemented this action")]
+        ActionSupportingTextEmbeddedHowImplemented = 3,
+        
+        // Action - Supporting Text - Embedded - what the results have been
+        [Display(Name = "What the results have been")]
+        ActionSupportingTextEmbeddedWhatResults = 4,
+    }
+    public static class ActionPlanCriteriaReviewedAgainstExtensions
+    {
+        public static string GetDisplayName(this ActionPlanCriteriaReviewedAgainst criteria) => EnumHelper.DisplayNameOf(criteria);
     }
 
     public enum ActionPlanReviewResponseMetRequirements
     {
+        [Display(Name = "Did not meet requirements")]
         DidNotMeetRequirements,
+        
+        [Display(Name = "Partially met requirements")]
         PartiallyMetRequirements,
+        
+        [Display(Name = "Fully met requirements")]
         FullyMetRequirements
+    }
+    public static class ActionPlanReviewResponseMetRequirementsExtensions
+    {
+        public static string GetDisplayName(this ActionPlanReviewResponseMetRequirements metRequirements) => EnumHelper.DisplayNameOf(metRequirements);
     }
 
 }

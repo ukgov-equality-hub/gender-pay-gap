@@ -3,6 +3,7 @@ using GenderPayGap.Core.Helpers;
 using GenderPayGap.Core.Interfaces;
 using GenderPayGap.Database;
 using GenderPayGap.WebUI.ErrorHandling;
+using GenderPayGap.WebUI.ExternalServices.AI;
 using GenderPayGap.WebUI.Helpers;
 using GenderPayGap.WebUI.Models.ActionPlans;
 using Microsoft.AspNetCore.Authorization;
@@ -15,10 +16,12 @@ namespace GenderPayGap.WebUI.Controllers.ActionPlans;
 public class ActionPlanController: Controller
 {
     private readonly IDataRepository dataRepository;
+    private readonly ActionPlanTextReviewer actionPlanTextReviewer;
     
-    public ActionPlanController(IDataRepository dataRepository)
+    public ActionPlanController(IDataRepository dataRepository, ActionPlanTextReviewer actionPlanTextReviewer)
     {
         this.dataRepository = dataRepository;
+        this.actionPlanTextReviewer = actionPlanTextReviewer;
     }
 
     [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/intro")]
@@ -206,10 +209,21 @@ public class ActionPlanController: Controller
             }
             dataRepository.SaveChanges();
         }
+
+        RedirectToActionResult redirectTarget;
         
-        RedirectToActionResult redirectTarget = actionTag == ActionTag.GenderPayGap
-            ? RedirectToAction("ActionPlanSelectActionsGenderPayGapGet", new {encryptedOrganisationId, reportingYear = reportingYear})
-            : RedirectToAction("ActionPlanSelectActionsMenopauseGet", new {encryptedOrganisationId, reportingYear = reportingYear});
+        if (viewModel.Status == ActionStatus.DoNotAddToPlan)
+        {
+            redirectTarget = actionTag == ActionTag.GenderPayGap
+                ? RedirectToAction("ActionPlanSelectActionsGenderPayGapGet", new {encryptedOrganisationId, reportingYear = reportingYear})
+                : RedirectToAction("ActionPlanSelectActionsMenopauseGet", new {encryptedOrganisationId, reportingYear = reportingYear});
+        }
+        else
+        {
+            redirectTarget = actionTag == ActionTag.GenderPayGap
+                ? RedirectToAction("ActionPlanGenderPayGapReviewTextGet", new {encryptedOrganisationId, reportingYear = reportingYear, whichAction})
+                : RedirectToAction("ActionPlanMenopauseReviewTextGet", new {encryptedOrganisationId, reportingYear = reportingYear, whichAction});
+        }
         
         return redirectTarget; 
     }
@@ -218,6 +232,89 @@ public class ActionPlanController: Controller
     {
         return actionInActionPlan?.NewStatus != viewModel.Status ||
                actionInActionPlan?.SupportingText != viewModel.SupportingText;
+    }
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/select-actions-gender-pay-gap/{whichAction}/review-text")]
+    public Task<IActionResult> ActionPlanGenderPayGapReviewTextGet(string encryptedOrganisationId, int reportingYear, Actions whichAction)
+    {
+        return ActionPlanActionReviewTextGet(encryptedOrganisationId, reportingYear, whichAction, ActionTag.GenderPayGap);
+    }
+    
+    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/select-actions-menopause/{whichAction}/review-text")]
+    public Task<IActionResult> ActionPlanMenopauseReviewTextGet(string encryptedOrganisationId, int reportingYear, Actions whichAction)
+    {
+        return ActionPlanActionReviewTextGet(encryptedOrganisationId, reportingYear, whichAction, ActionTag.Menopause);
+    }
+    
+    private async Task<IActionResult> ActionPlanActionReviewTextGet(string encryptedOrganisationId, int reportingYear, Actions whichAction, ActionTag actionTag)
+    {
+        long organisationId = ControllerHelper.DecryptOrganisationIdOrThrow404(encryptedOrganisationId);
+        ControllerHelper.ThrowIfUserAccountRetiredOrEmailNotVerified(User, dataRepository);
+        ControllerHelper.ThrowIfUserDoesNotHavePermissionsForGivenOrganisation(User, dataRepository, organisationId);
+        ControllerHelper.ThrowIfReportingYearIsOutsideOfRange(reportingYear, organisationId, dataRepository);
+        
+        Organisation organisation = dataRepository.Get<Organisation>(organisationId);
+        ActionPlan actionPlan = organisation.GetLatestSubmittedOrDraftActionPlan(reportingYear);
+        ActionInActionPlan actionInActionPlan = actionPlan?.ActionsInActionPlans.FirstOrDefault(a => a.Action == whichAction);
+        
+        if (actionInActionPlan == null)
+        {
+            throw new PageNotFoundException();
+        }
+        
+        ActionPlanActionTextReviewViewModel viewModel = new()
+        {
+            Organisation = organisation,
+            ReportingYear = reportingYear,
+            Action = whichAction,
+            Status = actionInActionPlan.NewStatus,
+            SupportingText = actionInActionPlan.SupportingText,
+            ActionTag = actionTag,
+        };
+
+        switch (actionInActionPlan.NewStatus)
+        {
+            case ActionStatus.NewOrInProgress:
+                viewModel.CriteriaViewModels.Add(
+                    await ReviewSupportingTextAgainstCriteria(
+                        actionInActionPlan,
+                        ActionPlanCriteriaReviewedAgainst.ActionSupportingTextNewInProgressWhyChosen));
+                
+                viewModel.CriteriaViewModels.Add(
+                    await ReviewSupportingTextAgainstCriteria(
+                        actionInActionPlan,
+                        ActionPlanCriteriaReviewedAgainst.ActionSupportingTextNewInProgressHowTrack));
+
+                break;
+            case ActionStatus.Embedded:
+                viewModel.CriteriaViewModels.Add(
+                    await ReviewSupportingTextAgainstCriteria(
+                        actionInActionPlan,
+                        ActionPlanCriteriaReviewedAgainst.ActionSupportingTextEmbeddedHowImplemented));
+                
+                viewModel.CriteriaViewModels.Add(
+                    await ReviewSupportingTextAgainstCriteria(
+                        actionInActionPlan,
+                        ActionPlanCriteriaReviewedAgainst.ActionSupportingTextEmbeddedWhatResults));
+
+                break;
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
+        
+        return View("ActionPlanActionReviewText", viewModel);
+    }
+
+    private async Task<ActionPlanActionTextReviewCriteriaViewModel> ReviewSupportingTextAgainstCriteria(ActionInActionPlan actionInActionPlan, ActionPlanCriteriaReviewedAgainst criteria)
+    {
+        ActionPlanSupportingTextReviewResponse reviewResponse = await actionPlanTextReviewer.ReviewActionSupportingText(actionInActionPlan, criteria);
+
+        return new ActionPlanActionTextReviewCriteriaViewModel
+        {
+            CriteriaReviewedAgainst = criteria,
+            MetRequirements = reviewResponse.MetRequirements,
+            ReviewFeedback = reviewResponse.Feedback
+        };
     }
 
     [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/supporting-narrative-and-link")]

@@ -10,6 +10,7 @@ using GenderPayGap.WebUI.BackgroundJobs;
 using GenderPayGap.WebUI.BackgroundJobs.HangfireConfiguration;
 using GenderPayGap.WebUI.ErrorHandling;
 using GenderPayGap.WebUI.ExternalServices;
+using GenderPayGap.WebUI.ExternalServices.AI;
 using GenderPayGap.WebUI.ExternalServices.CompaniesHouse;
 using GenderPayGap.WebUI.ExternalServices.FileRepositories;
 using GenderPayGap.WebUI.Helpers;
@@ -200,6 +201,7 @@ namespace GenderPayGap.WebUI
             });
             builder.Services.AddScoped<IGovNotifyAPI, GovNotifyAPI>();
             builder.Services.AddScoped<PostcodesIoApi>();
+            builder.Services.AddScoped<ActionPlanTextReviewer>();
             
             // Helpers
             builder.Services.AddSingleton<GoogleAnalyticsTracker>(serviceProvider =>
