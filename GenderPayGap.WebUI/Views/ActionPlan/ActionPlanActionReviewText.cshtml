@@ -1,0 +1,241 @@
+@using GenderPayGap.Core
+@using GenderPayGap.Core.Helpers
+@using GenderPayGap.WebUI.Helpers
+@using GenderPayGap.WebUI.Models.ActionPlans
+@using GovUkDesignSystemDotNet
+@model GenderPayGap.WebUI.Models.ActionPlans.ActionPlanActionTextReviewViewModel
+
+@{
+    string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
+    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
+
+    string urlOfActionsList;
+    string urlOfAction;
+    string selectActionsTo;
+    switch (Model.ActionTag)
+    {
+        case ActionTag.GenderPayGap:
+            urlOfActionsList = Url.Action("ActionPlanSelectActionsGenderPayGapGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear});
+            urlOfAction = Url.Action("ActionPlanGenderPayGapActionGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, whichAction = Model.Action});
+            selectActionsTo = "address your gender pay gap";
+            break;
+        case ActionTag.Menopause:
+            urlOfActionsList = Url.Action("ActionPlanSelectActionsMenopauseGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear});
+            urlOfAction = Url.Action("ActionPlanMenopauseActionGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, whichAction = Model.Action});
+            selectActionsTo = "support women experiencing menopause";
+            break;
+        default:
+            throw new ArgumentOutOfRangeException();
+    }
+
+    ViewBag.Title = $"Review your Supporting Text - Action Plan for reporting year {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
+}
+
+@section BeforeMain {
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs =
+        [
+            new()
+            {
+                HtmlOrText = new("Manage Employers"),
+                Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
+            },
+            new()
+            {
+                HtmlOrText = new(Model.Organisation.OrganisationName),
+                Href = Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})
+            },
+            new()
+            {
+                HtmlOrText = new($"Action plan {formattedReportingYears}"),
+                Href = Url.Action("ActionPlanTaskListGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})
+            },
+            new()
+            {
+                HtmlOrText = new($"Select actions to {selectActionsTo}"),
+                Href = urlOfActionsList
+            },
+            new()
+            {
+                HtmlOrText = new(Model.ActionDetails.Name)
+            }
+        ]
+    })
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        
+        @(await Html.GovUkErrorSummaryIfNeeded())
+
+        <h1 class="govuk-heading-xl"
+            style="line-height: 0.8 !important;">
+            Review your supporting text
+            <br>
+            <span class="govuk-!-font-size-27">
+                for the action
+            </span>
+            <br>
+            <span class="govuk-!-font-size-36">
+                @(Model.ActionDetails.Name)
+            </span>
+        </h1>
+        
+        <dl class="govuk-summary-list govuk-!-margin-bottom-8">
+            <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">
+                    Action status
+                </dt>
+                <dd class="govuk-summary-list__value">
+                    @(Model.Status.GetDisplayName())
+                </dd>
+            </div>
+            
+            <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">
+                    Supporting text requirements
+                </dt>
+                <dd class="govuk-summary-list__value">
+                    @switch (Model.Status)
+                    {
+                        case ActionStatus.NewOrInProgress:
+                            <p class="govuk-body govuk-!-margin-bottom-2">
+                                You must add further details about:
+                            </p>
+                            <ul class="govuk-list govuk-list--bullet">
+                                <li>why your organisation has chosen this action</li>
+                                <li>how you will track and understand that this action is improving gender equality in your organisation</li>
+                            </ul>
+                
+                            break;
+                        case ActionStatus.Embedded:
+                            <p class="govuk-body govuk-!-margin-bottom-2">
+                                You can use this section to add further details about how your organisation
+                                made this action an established part of your working practice.
+                                This might include:
+                            </p>
+                            <ul class="govuk-list govuk-list--bullet">
+                                <li>how your organisation implemented this action</li>
+                                <li>what the results have been</li>
+                            </ul>
+                
+                            break;
+                        default:
+                            break;
+                    }
+                </dd>
+            </div>
+            
+            <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">
+                    Your supporting text
+                </dt>
+                <dd class="govuk-summary-list__value">
+                    @(Model.SupportingText)
+                </dd>
+            </div>
+        </dl>
+        
+        <h2 class="govuk-heading-m govuk-!-font-size-27">
+            A review of your supporting text by our AI
+        </h2>
+        <p class="govuk-body">
+            We asked our AI to review your supporting text and check whether it addresses each part of the requirements.
+        </p>
+        <div class="govuk-warning-text">
+            <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
+            <strong class="govuk-warning-text__text">
+                Please note:
+                <br/>
+                <span class="govuk-!-font-weight-regular"
+                      style="display: inline-block; padding-top: 5px;">
+                    The AI's responses do not represent the views of the UK government.
+                    They are intended to help you ensure your supporting text meets the requirements.
+                </span>
+                <br/>
+                <span class="govuk-!-font-weight-regular"
+                      style="display: inline-block; padding-top: 5px;">
+                    You can continue and submit your action plan even if the AI's review status is not ‘Fully met requirements’.
+                    You are responsible for making sure your supporting text meets the requirements.
+                </span>
+            </strong>
+        </div>
+
+        @for (int index = 0; index < Model.CriteriaViewModels.Count; index++)
+        {
+            ActionPlanActionTextReviewCriteriaViewModel criteriaViewModel = Model.CriteriaViewModels[index];
+            
+            <h3 class="govuk-heading-m">
+                Criteria @(index + 1):
+                <span class="govuk-!-font-weight-regular">
+                    ‘@(criteriaViewModel.CriteriaReviewedAgainst.GetDisplayName())’
+                </span>
+            </h3>
+            
+            <dl class="govuk-summary-list govuk-!-margin-bottom-8">
+                <div class="govuk-summary-list__row">
+                    <dt class="govuk-summary-list__key">
+                        Review status
+                    </dt>
+                    <dd class="govuk-summary-list__value">
+                        @await Html.GovUkTag(criteriaViewModel.GetMetRequirementsTag())
+                    </dd>
+                </div>
+            
+                <div class="govuk-summary-list__row">
+                    <dt class="govuk-summary-list__key">
+                        Review feedback
+                    </dt>
+                    <dd class="govuk-summary-list__value">
+                        @(criteriaViewModel.ReviewFeedback)
+                    </dd>
+                </div>
+            </dl>
+        }
+
+        <div class="govuk-button-group">
+            @if (Model.AllCriteriaMet)
+            {
+                @await Html.GovUkButton(new()
+                {
+                    HtmlOrText = new("Edit supporting text"),
+                    Href = urlOfAction,
+                    Classes = ["govuk-button--secondary"],
+                })
+            
+                @await Html.GovUkButton(new()
+                {
+                    HtmlOrText = new("Continue"),
+                    Href = urlOfActionsList,
+                })
+            }
+            else
+            {
+                @await Html.GovUkButton(new()
+                {
+                    HtmlOrText = new("Continue editing supporting text"),
+                    Href = urlOfAction,
+                })
+            
+                @await Html.GovUkButton(new()
+                {
+                    HtmlOrText = new("Continue anyway"),
+                    Href = urlOfActionsList,
+                    Classes = ["govuk-button--secondary"],
+                })
+            }
+        </div>
+        
+        <p class="govuk-body">
+            <a class="govuk-link" href="@(Url.Action("ActionPlanTaskListGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear}))">
+                Cancel and return to action plan for reporting year @(ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear))
+            </a>
+        </p>
+        <p class="govuk-body">
+            <a class="govuk-link" href="@Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})">
+                Cancel and return to @(Model.Organisation.OrganisationName)
+            </a>
+        </p>
+    </div>
+</div>
