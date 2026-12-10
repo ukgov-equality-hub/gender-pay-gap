@@ -1,6 +1,6 @@
 
 locals {
-  main_app_elastic_beanstalk_solution_stack_name = "64bit Amazon Linux 2023 v3.2.2 running .NET 8"
+  main_app_elastic_beanstalk_solution_stack_name = "64bit Amazon Linux 2023 v3.13.0 running .NET 11"
   main_app_elastic_beanstalk_ec2_instance_type = "t4g.xlarge"
   main_app_elastic_beanstalk_root_volume_size = 64  // Disk space (in GB) to give each EC2 instance
 
@@ -403,6 +403,16 @@ resource "aws_elastic_beanstalk_environment" "main_app_elastic_beanstalk_environ
     namespace = "aws:elasticbeanstalk:application:environment"
     name      = "ASPNETCORE_ENVIRONMENT"
     value     = upper(var.environment)
+  }
+
+  // TEMPORARY - for the .NET 8 -> .NET 11 upgrade (EHD-2523)
+  // Terraform runs before the code is deployed, so for a short time the old .NET 8 build will be running on the new .NET 11 platform.
+  // This setting lets the .NET 8 build start on the .NET 11 runtime until the .NET 11 build is deployed.
+  // Remove this in a later release, once every environment is running the .NET 11 build.
+  setting {
+    namespace = "aws:elasticbeanstalk:application:environment"
+    name      = "DOTNET_ROLL_FORWARD"
+    value     = "Major"
   }
 
   setting {
