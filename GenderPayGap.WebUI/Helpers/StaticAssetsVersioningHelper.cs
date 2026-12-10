@@ -10,8 +10,8 @@ namespace GenderPayGap.WebUI.Helpers
         private const string PathFromExecutableToWwwRoot = "wwwroot";
         private const string CompiledDirectory = "compiled";
 
-        private const string AppCssRegex = "app-.*.css";
-        private const string AppJsRegex = "app-.*.js";
+        private const string AppCssRegex = "app-.*.css$";
+        private const string AppJsRegex = "app-.*.js$";
 
         private static ConcurrentDictionary<string, string> cachedFilenames = new();
 
