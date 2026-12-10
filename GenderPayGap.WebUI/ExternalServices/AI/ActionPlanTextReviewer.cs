@@ -31,7 +31,7 @@ public class ActionPlanTextReviewer
         string actionSummary = ActionsHelper.DictionaryOfAllActions[actionInActionPlan.Action].Summary;
         string criteriaText = criteria.GetDisplayName();
         
-        string prompt = @$"""
+        string prompt = @$"
             Each year, large British employers must create an Action Plan to support their employees.
             In this Action Plan, they choose a set of Actions to undertake over the next year.
             The Actions come from a pre-defined list, as decided by the UK government (based on reliable evidence).
@@ -46,25 +46,58 @@ public class ActionPlanTextReviewer
             In the Supporting Text, the employer has been told they must add further details about:
             {criteriaText}
 
-            Your job is to assess whether the employer's Supporting Text meets the requirements that have been asked of them.
-            We only allow 100 words for the employer's Supporting Text, so they don't have space to write extensively about this.
-            We also ask them to answer another question as part of their Supporting Text (which we don't need you to assess) so there is even less space for their answer. 
+            Your job is to check whether the employer has made a genuine, relevant attempt to answer what was asked of them.
+            Most employers will have done so.
 
-            Respond with ONLY a JSON object in this exact format, with no other text:
-            {{
-              ""MetRequirements"": ""FullyMetRequirements"" | ""PartiallyMetRequirements"" | ""DidNotMeetRequirements"",
-              ""Feedback"": ""Brief explanation of your assessment (1-2 sentences)""
-            }}
+            Keep in mind that the Supporting Text is limited to 100 words in total.
+            The employer also uses the same Supporting Text to answer another question, which you do not need to assess.
+            This means the part answering the question above may be only one or two sentences. A short answer is expected and is not a weakness.
 
             Use:
-            - ""FullyMetRequirements"" if the Supporting Text correctly and fully addresses the question
-            - ""PartiallyMetRequirements"" if the Supporting Text is partially correct or unclear
-            - ""DidNotMeetRequirements"" if the Supporting Text is incorrect or does not address the question
+            - ""FullyMetRequirements"" if the Supporting Text gives a relevant, genuine answer to what was asked, even if it is brief.
+              A short, specific sentence or two is enough. This should be the most common result.
+            - ""PartiallyMetRequirements"" ONLY if a specific part of what was asked is missing entirely,
+              or the text is so vague that a reader could not tell what the employer means.
+            - ""DidNotMeetRequirements"" if the Supporting Text does not address what was asked at all,
+              or is irrelevant, blank or placeholder text.
 
-            The employer has supplied the following supporting text:
+            If you are unsure between ""FullyMetRequirements"" and ""PartiallyMetRequirements"", choose ""FullyMetRequirements"".
+
+            Do NOT mark the employer down for:
+            - lack of detail, examples, statistics, targets or timescales, unless these were specifically asked for
+            - not explaining their reasoning or evidence
+            - writing style, grammar or brevity
+            - text that answers the other question (ignore that part of the Supporting Text entirely)
+
+            The Feedback must be constructive and proportionate:
+            - Do not suggest adding anything that would not fit within a 100-word answer.
+            - If the result is ""FullyMetRequirements"", briefly say what the employer did well. Do not suggest improvements.
+            - If the result is ""PartiallyMetRequirements"", name the one specific thing that is missing.
+            - If the result is ""DidNotMeetRequirements"", briefly say what the Supporting Text needs to cover.
+
+            Here are some examples, for a different Action, where the employer was asked about:
+            How you will track and understand that this action is improving gender equality in your organisation
+
+            Example Supporting Text: ""We will compare the proportion of women applying for internal promotions each quarter against last year's figures.""
+            Example response: {{ ""Feedback"": ""Clearly explains what will be measured and how often, which is a good way to track progress."", ""MetRequirements"": ""FullyMetRequirements"" }}
+
+            Example Supporting Text: ""We will monitor this action and review it regularly.""
+            Example response: {{ ""Feedback"": ""It is not clear what will be monitored. Say which measure or data you will use to track progress."", ""MetRequirements"": ""PartiallyMetRequirements"" }}
+
+            Example Supporting Text: ""We chose this action because our staff survey showed it was a priority.""
+            Example response: {{ ""Feedback"": ""This explains why the action was chosen, but not how its impact will be tracked."", ""MetRequirements"": ""DidNotMeetRequirements"" }}
+
+            Respond with ONLY a JSON object in this exact format, with no other text.
+            Write the Feedback first, then decide the MetRequirements value:
+            {{
+              ""Feedback"": ""Brief explanation of your assessment (1-2 sentences)"",
+              ""MetRequirements"": ""FullyMetRequirements"" | ""PartiallyMetRequirements"" | ""DidNotMeetRequirements""
+            }}
+
+            The employer has supplied the following Supporting Text:
             {actionInActionPlan.SupportingText}
 
-            """;
+            ";
 
         ActionPlanSupportingTextReviewResponse reviewResponse = await RunPrompt(prompt);
         
