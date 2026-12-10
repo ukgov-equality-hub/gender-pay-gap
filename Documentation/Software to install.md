@@ -19,8 +19,11 @@ Install the following software:
     [licences for GitKraken](https://swiki.softwire.com/display/Helpdesk/GitKraken)
     (although you should be able to use the free version for this project, because it's an open-source repo)
 
-* .Net Core SDK  
-  Here's the [direct link to the .Net Core SDK download page](https://dotnet.microsoft.com/download/dotnet-core/thank-you/sdk-3.1.402-windows-x64-installer)
+* .NET 11 SDK  
+  [Download the .NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)  
+  (or run `winget install Microsoft.DotNet.SDK.11`)  
+  You'll also need the Entity Framework Core tool for database migrations: `dotnet tool install --global dotnet-ef --version "11.*"`  
+  If you use Visual Studio, you'll need Visual Studio 2026 or later (Visual Studio 2022 doesn't support .NET 11)
 
 * Postgres  
   The latest version should be fine  
