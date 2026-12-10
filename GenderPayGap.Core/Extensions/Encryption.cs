@@ -180,12 +180,14 @@ namespace GenderPayGap.Extensions
             byte[] salt = SaltFromPassword(password);
             // Generate Secret Key from the password and salt.
             // Note: Set number of iterations to 10 in order for JavaScript example to work faster.
-            var secretKey = new Rfc2898DeriveBytes(password, salt, 10);
+            // This must stay byte-for-byte identical to the old `new Rfc2898DeriveBytes(password, salt, 10)` (which defaulted to SHA1),
+            // otherwise existing encrypted data (e.g. the Data Protection keys in the database) can no longer be decrypted.
+            byte[] secretKey = Rfc2898DeriveBytes.Pbkdf2(password, salt, 10, HashAlgorithmName.SHA1, 32 + 16);
             // Create a encryptor from the existing SecretKey bytes by using
             // 32 bytes (256 bits) for the secret key and
             // 16 bytes (128 bits) for the initialization vector (IV).
-            byte[] key = secretKey.GetBytes(32);
-            byte[] iv = secretKey.GetBytes(16);
+            byte[] key = secretKey[..32];
+            byte[] iv = secretKey[32..];
             ICryptoTransform cryptor = null;
             if (encrypt)
             {
@@ -430,7 +432,8 @@ namespace GenderPayGap.Extensions
                 memoryStream.Position = 0;
                 using (var gZipStream = new GZipStream(memoryStream, CompressionMode.Decompress))
                 {
-                    gZipStream.Read(buffer, 0, buffer.Length);
+                    // Read (rather than ReadExactly) can return fewer bytes than requested, which would silently truncate the data
+                    gZipStream.ReadExactly(buffer, 0, buffer.Length);
                 }
 
                 return buffer;

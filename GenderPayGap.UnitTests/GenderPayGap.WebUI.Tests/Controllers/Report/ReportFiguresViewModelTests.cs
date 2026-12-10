@@ -17,11 +17,14 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Report
     [TestFixture]
     public class ReportFiguresViewModelTests
     {
-        [TestCase(0, true)]
-        [TestCase(100, true)]
-        [TestCase(-0.1, false)]
-        [TestCase(100.1, false)]
-        [TestCase(1.11, false)]
+        // These test cases use strings rather than numbers because attribute arguments can't be decimals.
+        // On .NET 11+, a double such as -12.3 converts to the decimal -12.300000000000000710542735760 (not -12.3),
+        // which would break the decimal-places validation. Strings are parsed straight to decimal, like real form input.
+        [TestCase("0", true)]
+        [TestCase("100", true)]
+        [TestCase("-0.1", false)]
+        [TestCase("100.1", false)]
+        [TestCase("1.11", false)]
         public void BonusPayPercentage_EnforcesRangeAndOneDecimalPlace(decimal value, bool expectedValid)
         {
             var model = new ReportFiguresViewModel { FemaleBonusPayPercent = value };
@@ -31,10 +34,10 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Report
             Assert.That(valid, Is.EqualTo(expectedValid));
         }
 
-        [TestCase(-12.3, true)]
-        [TestCase(-12.34, false)]
-        [TestCase(-999999999, true)]
-        [TestCase(100.1, false)]
+        [TestCase("-12.3", true)]
+        [TestCase("-12.34", false)]
+        [TestCase("-999999999", true)]
+        [TestCase("100.1", false)]
         public void HourlyPayGap_AllowsNegativeValuesWithinRangeAndOneDecimalPlace(decimal value, bool expectedValid)
         {
             var model = new ReportFiguresViewModel { DiffMeanHourlyPayPercent = value };
@@ -44,10 +47,10 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Report
             Assert.That(valid, Is.EqualTo(expectedValid));
         }
 
-        [TestCase(-12.3, true)]
-        [TestCase(-12.34, false)]
-        [TestCase(-999999999, true)]
-        [TestCase(100.1, false)]
+        [TestCase("-12.3", true)]
+        [TestCase("-12.34", false)]
+        [TestCase("-999999999", true)]
+        [TestCase("100.1", false)]
         public void OptionalBonusPayGap_ValidatesProvidedValues(decimal value, bool expectedValid)
         {
             ReportFiguresViewModel model = CreateValidModel();
@@ -81,10 +84,10 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Report
             Assert.That(valid, Is.EqualTo(expectedValid));
         }
 
-        [TestCase(-0.1, false)]
-        [TestCase(100, true)]
-        [TestCase(100.1, false)]
-        [TestCase(12.34, false)]
+        [TestCase("-0.1", false)]
+        [TestCase("100", true)]
+        [TestCase("100.1", false)]
+        [TestCase("12.34", false)]
         public void PayQuartile_ValidatesProvidedValues(decimal value, bool expectedValid)
         {
             ReportFiguresViewModel model = CreateValidModel();
