@@ -174,8 +174,9 @@ namespace GenderPayGap.Extensions
 
         private static ICryptoTransform GetTransform(string password, bool encrypt)
         {
-            // Create an instance of the Rihndael class. 
-            var cipher = new RijndaelManaged();
+            // AES-256 in CBC mode with PKCS7 padding. This is exactly what the old (now obsolete) RijndaelManaged class did
+            // with its defaults (128-bit blocks), so existing encrypted data (e.g. email addresses, Data Protection keys) still decrypts
+            using Aes cipher = Aes.Create();
             // Calculate salt to make it harder to guess key by using a dictionary attack.
             byte[] salt = SaltFromPassword(password);
             // Generate Secret Key from the password and salt.
