@@ -108,12 +108,12 @@ namespace GenderPayGap.WebUI
             //Add a dedicated httpclient for Google Analytics tracking with exponential retry policy
             services.AddHttpClient<GoogleAnalyticsTracker, GoogleAnalyticsTracker>(nameof(GoogleAnalyticsTracker), GoogleAnalyticsTracker.SetupHttpClient)
                 .SetHandlerLifetime(TimeSpan.FromMinutes(10))
-                .AddPolicyHandler(GoogleAnalyticsTracker.GetRetryPolicy());
+                .AddResilienceHandler("retry", GoogleAnalyticsTracker.ConfigureRetryPolicy);
 
             //Add a dedicated httpclient for Companies house API with exponential retry policy
             services.AddHttpClient<CompaniesHouseAPI, CompaniesHouseAPI>(nameof(CompaniesHouseAPI), CompaniesHouseAPI.SetupHttpClient)
                 .SetHandlerLifetime(TimeSpan.FromMinutes(10))
-                .AddPolicyHandler(CompaniesHouseAPI.GetRetryPolicy());
+                .AddResilienceHandler("retry", CompaniesHouseAPI.ConfigureRetryPolicy);
             
             services.AddControllersWithViews(
                     options =>

@@ -4,7 +4,6 @@ using GenderPayGap.Core;
 using GenderPayGap.WebUI.Helpers;
 using Newtonsoft.Json;
 using Polly;
-using Polly.Extensions.Http;
 
 namespace GenderPayGap.WebUI.ExternalServices.CompaniesHouse
 {
@@ -86,14 +85,9 @@ namespace GenderPayGap.WebUI.ExternalServices.CompaniesHouse
             ServicePointManager.FindServicePoint(httpClient.BaseAddress).ConnectionLeaseTimeout = 60 * 1000;
         }
 
-        public static IAsyncPolicy<HttpResponseMessage> GetRetryPolicy()
+        public static void ConfigureRetryPolicy(ResiliencePipelineBuilder<HttpResponseMessage> builder)
         {
-            return HttpPolicyExtensions
-                .HandleTransientHttpError()
-                .WaitAndRetryAsync(
-                    3,
-                    retryAttempt =>
-                        TimeSpan.FromMilliseconds(new Random().Next(1, 1000)) + TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)));
+            HttpClientRetryHelper.AddRetryWithExponentialBackoff(builder, maxRetryAttempts: 3);
         }
 
         private static bool IsDigits(string input)

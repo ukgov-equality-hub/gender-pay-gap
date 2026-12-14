@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Polly;
-using Polly.Extensions.Http;
 
 namespace GenderPayGap.WebUI.Helpers
 {
@@ -102,15 +101,10 @@ namespace GenderPayGap.WebUI.Helpers
             ServicePointManager.FindServicePoint(httpClient.BaseAddress).ConnectionLeaseTimeout = 60 * 1000;
         }
 
-        public static IAsyncPolicy<HttpResponseMessage> GetRetryPolicy()
+        public static void ConfigureRetryPolicy(ResiliencePipelineBuilder<HttpResponseMessage> builder)
         {
             //see https://developers.google.com/analytics/devguides/config/mgmt/v3/errors
-            return HttpPolicyExtensions
-                .HandleTransientHttpError()
-                .WaitAndRetryAsync(
-                    6,
-                    retryAttempt =>
-                        TimeSpan.FromMilliseconds(new Random().Next(1, 1000)) + TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)));
+            HttpClientRetryHelper.AddRetryWithExponentialBackoff(builder, maxRetryAttempts: 6);
         }
 
         private static bool IsUrl(string url)
