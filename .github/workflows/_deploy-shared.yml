@@ -58,4 +58,28 @@ jobs:
 
       - name: 'Wait for the Elastic Beanstalk environment to finish updating (to prevent us trying to deploy two changes at once)'
         run: |
-          aws elasticbeanstalk wait environment-updated --application-name "${{ inputs.EB_APP_NAME }}" --environment-name "${{ inputs.EB_ENVIRONMENT_NAME }}" --version-label "${{ env.EB_VERSION_LABEL }}"
+          TIMEOUT=900   # 15 minutes
+          INTERVAL=20
+          ELAPSED=0
+
+          while [ $ELAPSED -lt $TIMEOUT ]; do
+            STATUS=$(aws elasticbeanstalk describe-environments \
+              --application-name "${{ inputs.EB_APP_NAME }}" \
+              --environment-names "${{ inputs.EB_ENVIRONMENT_NAME }}" \
+              --version-label "${{ env.EB_VERSION_LABEL }}" \
+              --query "Environments[0].Status" \
+              --output text)
+
+            echo "Status: $STATUS (${ELAPSED}s elapsed)"
+
+            if [ "$STATUS" = "Ready" ]; then
+              echo "Environment updated successfully."
+              exit 0
+            fi
+
+            sleep $INTERVAL
+            ELAPSED=$((ELAPSED + INTERVAL))
+          done
+
+          echo "Timed out waiting for environment update."
+          exit 1
