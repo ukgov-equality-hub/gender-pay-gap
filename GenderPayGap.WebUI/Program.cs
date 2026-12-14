@@ -22,6 +22,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Binders;
+using Microsoft.AspNetCore.StaticAssets;
 using Serilog;
 using Sentry.AspNetCore;
 
@@ -43,6 +44,13 @@ namespace GenderPayGap.WebUI
             
             WebApplicationBuilder builder = WebApplication.CreateBuilder();
             InitialiseSentry(builder.WebHost);
+
+            if (Config.IsLocal())
+            {
+                // When running locally, the compressed (.gz) copies of the static files are in the obj folder, not wwwroot.
+                // ASP.NET Core only finds them automatically when the environment is called "Development" (ours is "Local")
+                builder.WebHost.UseStaticWebAssets();
+            }
             
             ConfigureServices(builder.Services);
             SetupDependencyInjection(builder);
@@ -249,8 +257,6 @@ namespace GenderPayGap.WebUI
             }
 
             app.UseForwardedHeaders();
-            
-            app.UseStaticFiles();
 
             if (Config.IsLocal())
             {
@@ -281,7 +287,15 @@ namespace GenderPayGap.WebUI
                 app.UseMiddleware<BasicAuthMiddleware>();
             }
 
-            app.MapControllers();
+            // Serve the static files in wwwroot. They are compressed (gzip and Brotli) and fingerprinted at build time.
+            // ShortCircuit() serves them as soon as UseRouting() matches them, so (as before) they skip the
+            // authentication, maintenance page, security header and basic auth middleware above.
+            StaticAssetsEndpointConventionBuilder staticAssets = app.MapStaticAssets();
+            staticAssets.ShortCircuit();
+            StaticAssetsCachingHelper.CacheGovUkFrontendFontsForOneYear(staticAssets);
+
+            // WithStaticAssets() lets views link to the fingerprinted static files (via asp-append-version="true")
+            app.MapControllers().WithStaticAssets();
             
             app.Lifetime.ApplicationStarted.Register(
                 () =>
