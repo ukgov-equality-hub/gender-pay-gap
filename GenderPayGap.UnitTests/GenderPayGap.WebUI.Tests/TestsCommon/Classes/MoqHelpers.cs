@@ -76,7 +76,7 @@ namespace GenderPayGap.Tests.Common.Classes
                 list = new List<T>(new T[] { });
             }
 
-            IQueryable<T> mockItems = list.AsQueryable().BuildMock();
+            IQueryable<T> mockItems = list.BuildMock();
             mockDataRepo.Setup(x => x.GetAll<T>()).Returns(mockItems);
         }
 

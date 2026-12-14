@@ -47,13 +47,13 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             });
 
             // Assert
-            Assert.AreEqual("ConfirmEmailAddress", response.ViewName);
+            Assert.That(response.ViewName, Is.EqualTo("ConfirmEmailAddress"));
 
-            Assert.AreEqual(1, controllerBuilder.EmailsSent.Count);
+            Assert.That(controllerBuilder.EmailsSent.Count, Is.EqualTo(1));
             NotifyEmail emailSent = controllerBuilder.EmailsSent[0];
 
-            Assert.AreEqual("test@example.com", emailSent.EmailAddress);
-            Assert.AreEqual(EmailTemplates.AccountVerificationEmail, emailSent.TemplateId);
+            Assert.That(emailSent.EmailAddress, Is.EqualTo("test@example.com"));
+            Assert.That(emailSent.TemplateId, Is.EqualTo(EmailTemplates.AccountVerificationEmail));
         }
         
         [Test]
@@ -82,8 +82,8 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             var response = (RedirectToActionResult) controller.VerifyEmail(user.EmailVerifyHash);
 
             // Assert
-            Assert.AreEqual("AccountCreationConfirmation", response.ActionName);
-            Assert.AreEqual(user.Status, UserStatuses.Active);
+            Assert.That(response.ActionName, Is.EqualTo("AccountCreationConfirmation"));
+            Assert.That(user.Status, Is.EqualTo(UserStatuses.Active));
         }
 
     }

@@ -10,7 +10,7 @@ namespace GenderPayGap.WebUI.BackgroundJobs.HangfireConfiguration
 
         public static void ConfigureServices(IServiceCollection services)
         {
-            services.AddHangfire(x => x.UsePostgreSqlStorage(Global.DatabaseConnectionString));
+            services.AddHangfire(x => x.UsePostgreSqlStorage(options => options.UseNpgsqlConnection(Global.DatabaseConnectionString)));
 
             if (!Config.IsProduction())
             {

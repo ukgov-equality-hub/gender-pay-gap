@@ -58,7 +58,7 @@ namespace Repositories.RegistrationRepository
             testRegistrationRepo.RemoveRegistration(testUserOrg, testActionByUser);
 
             // Assert user org removed
-            Assert.IsNull(mockDataRepo.GetAll<UserOrganisation>().Where(uo => uo == testUserOrg).FirstOrDefault());
+            Assert.That(mockDataRepo.GetAll<UserOrganisation>().Where(uo => uo == testUserOrg).FirstOrDefault(), Is.Null);
         }
 
         [Test]
@@ -76,7 +76,7 @@ namespace Repositories.RegistrationRepository
             testRegistrationRepo.RemoveRegistration(testUserOrg, testUnregisterUser);
 
             // Assert user org removed
-            Assert.IsNull(mockDataRepo.GetAll<UserOrganisation>().Where(uo => uo == testUserOrg).FirstOrDefault());
+            Assert.That(mockDataRepo.GetAll<UserOrganisation>().Where(uo => uo == testUserOrg).FirstOrDefault(), Is.Null);
         }
 
     }

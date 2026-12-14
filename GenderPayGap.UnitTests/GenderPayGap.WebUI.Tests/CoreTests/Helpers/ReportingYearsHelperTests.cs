@@ -20,7 +20,7 @@ namespace GenderPayGap.Core.Tests.Helpers
             bool actualResult = ReportingYearsHelper.IsReportingYearWithFurloughScheme(year);
 
             // Assert
-            Assert.AreEqual(true, actualResult);
+            Assert.That(actualResult, Is.EqualTo(true));
         }
 
         [TestCaseSource(nameof(reportingStartYearsWithoutFurloughScheme))]
@@ -30,7 +30,7 @@ namespace GenderPayGap.Core.Tests.Helpers
             bool actualResult = ReportingYearsHelper.IsReportingYearWithFurloughScheme(year);
 
             // Assert
-            Assert.AreEqual(false, actualResult);
+            Assert.That(actualResult, Is.EqualTo(false));
         }
 
     }

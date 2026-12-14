@@ -87,6 +87,7 @@ resource "aws_cloudfront_distribution" "distribution" {
     target_origin_id = local.distribution__origin_id
     viewer_protocol_policy = "redirect-to-https"
     cache_policy_id = aws_cloudfront_cache_policy.cloudfront_cache_policy__cache_for_1_day.id
+    compress = true
   }
   
   ordered_cache_behavior {
@@ -96,6 +97,7 @@ resource "aws_cloudfront_distribution" "distribution" {
     target_origin_id = local.distribution__origin_id
     viewer_protocol_policy = "redirect-to-https"
     cache_policy_id = aws_cloudfront_cache_policy.cloudfront_cache_policy__cache_for_1_day.id
+    compress = true
   }
 
   restrictions {

@@ -33,7 +33,7 @@ namespace GenderPayGap.Database.ReturnTests
             bool actual = testReturn.IsVoluntarySubmission();
 
             // Assert
-            Assert.IsTrue(actual);
+            Assert.That(actual, Is.True);
         }
 
         [TestCase(SectorTypes.Private, 0, ScopeStatuses.InScope)]
@@ -97,7 +97,7 @@ namespace GenderPayGap.Database.ReturnTests
             bool actual = testReturn.IsVoluntarySubmission();
 
             // Assert
-            Assert.IsFalse(actual);
+            Assert.That(actual, Is.False);
         }
 
     }

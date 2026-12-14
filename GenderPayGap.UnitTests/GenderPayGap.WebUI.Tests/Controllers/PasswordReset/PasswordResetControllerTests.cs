@@ -41,14 +41,14 @@ namespace GenderPayGap.WebUI.Tests.Controllers.PasswordReset
             {
                 EmailAddress = "user@test.com"
             });
-            
+
             // Assert
-            Assert.AreEqual(1, controllerBuilder.EmailsSent.Count);
+            Assert.That(controllerBuilder.EmailsSent.Count, Is.EqualTo(1));
 
             var email = controllerBuilder.EmailsSent.FirstOrDefault();
-            Assert.NotNull(email);
-            Assert.AreEqual(EmailTemplates.SendResetPasswordVerificationEmail, email.TemplateId);
-            Assert.AreEqual(user.EmailAddress, email.EmailAddress);
+            Assert.That(email, Is.Not.Null);
+            Assert.That(email.TemplateId, Is.EqualTo(EmailTemplates.SendResetPasswordVerificationEmail));
+            Assert.That(email.EmailAddress, Is.EqualTo(user.EmailAddress));
         }
         
         [Test]
@@ -89,9 +89,9 @@ namespace GenderPayGap.WebUI.Tests.Controllers.PasswordReset
             {
                 EmailAddress = "anotheruser@test.com"
             });
-            
+
             // Assert
-            Assert.IsEmpty(controllerBuilder.EmailsSent);
+            Assert.That(controllerBuilder.EmailsSent, Is.Empty);
         }
         
         [Test]
@@ -109,23 +109,23 @@ namespace GenderPayGap.WebUI.Tests.Controllers.PasswordReset
             
             // Act
             controller.ChooseNewPasswordPost(new ChooseNewPasswordViewModel { ResetCode = "code", NewPassword = "NewPassword1", ConfirmNewPassword = "NewPassword1"});
-            
+
             // Assert
-            Assert.AreEqual(PasswordHelper.GetPBKDF2("NewPassword1", Convert.FromBase64String(user.Salt)), user.PasswordHash);
-            Assert.IsNull(user.PasswordResetCode);
-            
-            Assert.AreEqual(1, controllerBuilder.EmailsSent.Count);
+            Assert.That(user.PasswordHash, Is.EqualTo(PasswordHelper.GetPBKDF2("NewPassword1", Convert.FromBase64String(user.Salt))));
+            Assert.That(user.PasswordResetCode, Is.Null);
+
+            Assert.That(controllerBuilder.EmailsSent.Count, Is.EqualTo(1));
 
             var email = controllerBuilder.EmailsSent.FirstOrDefault();
-            Assert.NotNull(email);
-            Assert.AreEqual(EmailTemplates.SendResetPasswordCompletedEmail, email.TemplateId);
+            Assert.That(email, Is.Not.Null);
+            Assert.That(email.TemplateId, Is.EqualTo(EmailTemplates.SendResetPasswordCompletedEmail));
 
             var auditLogs = controllerBuilder.DataRepository.GetAll<AuditLog>();
-            Assert.AreEqual(1, auditLogs.Count());
+            Assert.That(auditLogs.Count(), Is.EqualTo(1));
 
             var log = auditLogs.FirstOrDefault();
-            Assert.NotNull(log);
-            Assert.AreEqual(AuditedAction.UserChangePassword, log.Action);
+            Assert.That(log, Is.Not.Null);
+            Assert.That(log.Action, Is.EqualTo(AuditedAction.UserChangePassword));
         }
         
         [Test]
@@ -143,7 +143,7 @@ namespace GenderPayGap.WebUI.Tests.Controllers.PasswordReset
 
             // Act
             var requestViewModel = new ChooseNewPasswordViewModel { ResetCode = null /* reset code not provided */, NewPassword = "NewPassword1", ConfirmNewPassword = "NewPassword1"};
-            TestDelegate action = () => controller.ChooseNewPasswordPost(requestViewModel);
+            Action action = () => controller.ChooseNewPasswordPost(requestViewModel);
 
             // Assert
             Assert.Throws<PageNotFoundException>(action);

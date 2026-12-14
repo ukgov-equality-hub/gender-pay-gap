@@ -64,7 +64,7 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             
             // Assert
             bool isExpectedPassword = mockUserRepo.CheckPassword(user, "NewPassword1");
-            Assert.IsTrue(isExpectedPassword);
+            Assert.That(isExpectedPassword, Is.True);
         }
         
         [Test]
@@ -88,16 +88,16 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
                 NewPassword = "NewPassword1",
                 ConfirmNewPassword = "NewPassword1"
             });
-            
+
             // Assert
             // Assert that exactly one email is sent
-            Assert.AreEqual(1,controllerBuilder.EmailsSent.Count);
+            Assert.That(controllerBuilder.EmailsSent.Count, Is.EqualTo(1));
             
             NotifyEmail userEmail = controllerBuilder.EmailsSent.FirstOrDefault();
             // Assert that the email sent has the correct email address and template
-            Assert.NotNull(userEmail);
-            Assert.AreEqual(user.EmailAddress, userEmail.EmailAddress);
-            Assert.AreEqual(EmailTemplates.SendChangePasswordCompletedEmail, userEmail.TemplateId, $"Expected the correct templateId to be in the email send queue, expected {EmailTemplates.SendChangePasswordCompletedEmail}");
+            Assert.That(userEmail, Is.Not.Null);
+            Assert.That(userEmail.EmailAddress, Is.EqualTo(user.EmailAddress));
+            Assert.That(userEmail.TemplateId, Is.EqualTo(EmailTemplates.SendChangePasswordCompletedEmail), $"Expected the correct templateId to be in the email send queue, expected {EmailTemplates.SendChangePasswordCompletedEmail}");
         }
         
         [Test]
@@ -125,10 +125,10 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             // Assert
             // Assert that exactly one audit log entry is added
             List<AuditLog> auditLogEntries = controllerBuilder.DataRepository.GetAll<AuditLog>().ToList();
-            Assert.AreEqual(1, auditLogEntries.Count);
-            
+            Assert.That(auditLogEntries.Count, Is.EqualTo(1));
+
             // Assert that the audit log entry audits the correct action
-            Assert.AreEqual(AuditedAction.UserChangePassword, auditLogEntries.First().Action);
+            Assert.That(auditLogEntries.First().Action, Is.EqualTo(AuditedAction.UserChangePassword));
         }
         
         [Test]
@@ -164,7 +164,7 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             
             // Assert
             bool isExpectedPassword = mockUserRepo.CheckPassword(user, "password");
-            Assert.IsTrue(isExpectedPassword);
+            Assert.That(isExpectedPassword, Is.True);
         }
         
         [Test]
@@ -198,7 +198,7 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             
             // Assert
             bool isExpectedPassword = mockUserRepo.CheckPassword(user, "password");
-            Assert.IsTrue(isExpectedPassword);
+            Assert.That(isExpectedPassword, Is.True);
         }
         
         [Test]
@@ -232,7 +232,7 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             
             // Assert
             bool isExpectedPassword = mockUserRepo.CheckPassword(user, "password");
-            Assert.IsTrue(isExpectedPassword);
+            Assert.That(isExpectedPassword, Is.True);
         }
         
         [Test]
@@ -258,7 +258,7 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             
             // Assert
             bool isExpectedPassword = mockUserRepo.CheckPassword(user, "password");
-            Assert.IsTrue(isExpectedPassword);
+            Assert.That(isExpectedPassword, Is.True);
         }
 
         [Test]
@@ -284,7 +284,7 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             
             // Assert
             bool isExpectedPassword = mockUserRepo.CheckPassword(user, "password");
-            Assert.IsTrue(isExpectedPassword);
+            Assert.That(isExpectedPassword, Is.True);
         }
         
         [Test]

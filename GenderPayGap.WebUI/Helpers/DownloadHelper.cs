@@ -13,7 +13,7 @@ namespace GenderPayGap.WebUI.Helpers
             MemoryStream stream = CsvWriter.Write(
                 (memoryStream, streamReader, streamWriter, csvWriter) =>
                 {
-                    var options = new TypeConverterOptions {Formats = new[] {"yyyy/MM/dd hh:mm:ss"}};
+                    var options = new TypeConverterOptions {Formats = new[] {"yyyy/MM/dd HH:mm:ss"}};
                     csvWriter.Context.TypeConverterOptionsCache.AddOptions<DateTime>(options);
                     csvWriter.Context.TypeConverterOptionsCache.AddOptions<DateTime?>(options);
                     csvWriter.WriteRecords(rows);

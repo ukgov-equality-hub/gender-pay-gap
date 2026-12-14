@@ -54,10 +54,10 @@ namespace Repositories.UserRepository
             testUserRepo.UpdateEmail(testUserToUpdate, testNewEmail);
 
             // Assert
-            Assert.IsTrue(saveChangesCalled, "Expected SaveChanges to be called");
-            Assert.AreEqual(testNewEmail, testUserToUpdate.EmailAddress, "Expected to change email");
-            Assert.Zero(
-                VirtualDateTime.Now.Subtract(testUserToUpdate.EmailVerifiedDate.Value).Minutes,
+            Assert.That(saveChangesCalled, Is.True, "Expected SaveChanges to be called");
+            Assert.That(testUserToUpdate.EmailAddress, Is.EqualTo(testNewEmail), "Expected to change email");
+            Assert.That(
+                VirtualDateTime.Now.Subtract(testUserToUpdate.EmailVerifiedDate.Value).Minutes, Is.Zero,
                 "Expected to change email verify date");
         }
 
@@ -78,16 +78,14 @@ namespace Repositories.UserRepository
                 () => testUserRepo.UpdateEmail(testUserToUpdate, "change@email.com"));
 
             // Assert
-            Assert.AreEqual(
-                "Can only update emails for active users. UserId=23322",
-                actualException.Message,
+            Assert.That(
+                actualException.Message, Is.EqualTo("Can only update emails for active users. UserId=23322"),
                 "Expected exception message to match");
-            Assert.AreEqual(testCurrentEmail, testUserToUpdate.EmailAddress, "Expected email address to still be the same");
-            Assert.AreEqual(
-                testEmailVerifiedDate,
-                testUserToUpdate.EmailVerifiedDate.Value,
+            Assert.That(testUserToUpdate.EmailAddress, Is.EqualTo(testCurrentEmail), "Expected email address to still be the same");
+            Assert.That(
+                testUserToUpdate.EmailVerifiedDate.Value, Is.EqualTo(testEmailVerifiedDate),
                 "Expected email verify date to still be the same");
-            Assert.AreEqual(testStatus, testUserToUpdate.Status, "Expected status to still be the same");
+            Assert.That(testUserToUpdate.Status, Is.EqualTo(testStatus), "Expected status to still be the same");
         }
 
         private static object[] ShouldThrowErrorWhenArgumentIsNullCases = {
@@ -107,7 +105,7 @@ namespace Repositories.UserRepository
                 () => testUserRepo.UpdateEmail(testUserToUpdateArg, testNewEmailAddressArg));
 
             // Assert
-            Assert.AreEqual(expectedErrorMessage, actualException.Message, "Expected exception message to match");
+            Assert.That(actualException.Message, Is.EqualTo(expectedErrorMessage), "Expected exception message to match");
         }
 
     }

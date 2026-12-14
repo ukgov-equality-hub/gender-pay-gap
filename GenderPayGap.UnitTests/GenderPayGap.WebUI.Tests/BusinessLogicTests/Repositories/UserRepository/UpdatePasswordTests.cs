@@ -53,9 +53,9 @@ namespace Repositories.UserRepository
             testUserRepo.UpdatePassword(testUserToUpdate, testPassword);
 
             // Assert
-            Assert.IsTrue(saveChangesCalled, "Expected SaveChanges to be called");
-            Assert.AreEqual(PasswordHelper.GetPBKDF2(testPassword, Convert.FromBase64String(testUserToUpdate.Salt)), testUserToUpdate.PasswordHash, "Expected to change password");
-            Assert.AreEqual(HashingAlgorithm.PBKDF2, testUserToUpdate.HashingAlgorithm, "Expected hashing algorithm to change");
+            Assert.That(saveChangesCalled, Is.True, "Expected SaveChanges to be called");
+            Assert.That(testUserToUpdate.PasswordHash, Is.EqualTo(PasswordHelper.GetPBKDF2(testPassword, Convert.FromBase64String(testUserToUpdate.Salt))), "Expected to change password");
+            Assert.That(testUserToUpdate.HashingAlgorithm, Is.EqualTo(HashingAlgorithm.PBKDF2), "Expected hashing algorithm to change");
         }
 
 
@@ -76,12 +76,11 @@ namespace Repositories.UserRepository
                 () => testUserRepo.UpdatePassword(testUserToUpdate, "NewPassword123"));
 
             // Assert
-            Assert.AreEqual(
-                "Can only update passwords for active users. UserId=23322",
-                actualException.Message,
+            Assert.That(
+                actualException.Message, Is.EqualTo("Can only update passwords for active users. UserId=23322"),
                 "Expected exception message to match");
-            Assert.AreEqual(testExistingPasswordHash, testUserToUpdate.PasswordHash, "Expected password to still be the same");
-            Assert.AreEqual(testStatus, testUserToUpdate.Status, "Expected status to still be the same");
+            Assert.That(testUserToUpdate.PasswordHash, Is.EqualTo(testExistingPasswordHash), "Expected password to still be the same");
+            Assert.That(testUserToUpdate.Status, Is.EqualTo(testStatus), "Expected status to still be the same");
         }
 
         private static object[] ThrowsErrorWhenArgumentIsNullCases = {
@@ -99,7 +98,7 @@ namespace Repositories.UserRepository
                 () => testUserRepo.UpdatePassword(testUserArg, testPasswordArg));
 
             // Assert
-            Assert.AreEqual(expectedErrorMessage, actualException.Message, "Expected exception message to match");
+            Assert.That(actualException.Message, Is.EqualTo(expectedErrorMessage), "Expected exception message to match");
         }
 
     }

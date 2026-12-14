@@ -105,7 +105,7 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Administration
 
             // Check that a new PIN has been created
             Assert.That(userOrganisation.PIN, Is.Not.EqualTo(expiredPIN));
-            Assert.NotNull(userOrganisation.PIN);
+            Assert.That(userOrganisation.PIN, Is.Not.Null);
 
             // Check that the PINSentDate has been updated
             Assert.That(userOrganisation.PINSentDate.Value.Date, Is.EqualTo(VirtualDateTime.Now.Date));

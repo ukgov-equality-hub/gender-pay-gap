@@ -40,14 +40,14 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             {
                 NewEmailAddress = "new@example.com"
             });
-            
+
             // Assert
-            Assert.AreEqual(1, controllerBuilder.EmailsSent.Count);
+            Assert.That(controllerBuilder.EmailsSent.Count, Is.EqualTo(1));
 
             var email = controllerBuilder.EmailsSent.FirstOrDefault();
-            Assert.NotNull(email);
-            Assert.AreEqual(EmailTemplates.SendChangeEmailPendingVerificationEmail, email.TemplateId);
-            Assert.AreEqual("new@example.com", email.EmailAddress);
+            Assert.That(email, Is.Not.Null);
+            Assert.That(email.TemplateId, Is.EqualTo(EmailTemplates.SendChangeEmailPendingVerificationEmail));
+            Assert.That(email.EmailAddress, Is.EqualTo("new@example.com"));
         }
         
         [Test]
@@ -69,9 +69,9 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             {
                 NewEmailAddress = "old@example.com"
             });
-            
+
             // Assert
-            Assert.AreEqual(0, controllerBuilder.EmailsSent.Count);
+            Assert.That(controllerBuilder.EmailsSent.Count, Is.EqualTo(0));
         }
         
         [Test]
@@ -94,9 +94,9 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             {
                 NewEmailAddress = "user2@example.com"
             });
-            
+
             // Assert
-            Assert.AreEqual(0, controllerBuilder.EmailsSent.Count);
+            Assert.That(controllerBuilder.EmailsSent.Count, Is.EqualTo(0));
         }
 
         [Test]
@@ -125,30 +125,30 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             
             // Act
             controller.VerifyEmailPost(viewModel);
-            
+
             // Assert
-            Assert.AreEqual("new@example.com", user.EmailAddress);
+            Assert.That(user.EmailAddress, Is.EqualTo("new@example.com"));
             
             var auditLogs = controllerBuilder.DataRepository.GetAll<AuditLog>();
-            Assert.AreEqual(1, auditLogs.Count());
+            Assert.That(auditLogs.Count(), Is.EqualTo(1));
 
             var auditLog = auditLogs.FirstOrDefault();
-            Assert.NotNull(auditLog);
-            Assert.AreEqual(AuditedAction.UserChangeEmailAddress, auditLog.Action);
-            
-            Assert.AreEqual(2, controllerBuilder.EmailsSent.Count);
+            Assert.That(auditLog, Is.Not.Null);
+            Assert.That(auditLog.Action, Is.EqualTo(AuditedAction.UserChangeEmailAddress));
+
+            Assert.That(controllerBuilder.EmailsSent.Count, Is.EqualTo(2));
 
             var oldEmailNotifications = controllerBuilder.EmailsSent.Where(e => e.EmailAddress == "old@example.com").ToList();
-            Assert.AreEqual(1, oldEmailNotifications.Count);
+            Assert.That(oldEmailNotifications.Count, Is.EqualTo(1));
             
             var oldEmailNotification = oldEmailNotifications.FirstOrDefault();
-            Assert.AreEqual(EmailTemplates.SendChangeEmailCompletedNotificationEmail, oldEmailNotification.TemplateId);
+            Assert.That(oldEmailNotification.TemplateId, Is.EqualTo(EmailTemplates.SendChangeEmailCompletedNotificationEmail));
             
             var newEmailNotifications = controllerBuilder.EmailsSent.Where(e => e.EmailAddress == "new@example.com").ToList();
-            Assert.AreEqual(1, newEmailNotifications.Count);
+            Assert.That(newEmailNotifications.Count, Is.EqualTo(1));
             
             var newEmailNotification = newEmailNotifications.FirstOrDefault();
-            Assert.AreEqual(EmailTemplates.SendChangeEmailCompletedVerificationEmail, newEmailNotification.TemplateId);
+            Assert.That(newEmailNotification.TemplateId, Is.EqualTo(EmailTemplates.SendChangeEmailCompletedVerificationEmail));
         }
         
         [Test]
@@ -208,10 +208,10 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             controller.VerifyEmailPost(viewModel);
 
             // Assert
-            Assert.AreEqual("old@example.com", user.EmailAddress);
+            Assert.That(user.EmailAddress, Is.EqualTo("old@example.com"));
 
             var auditLogs = controllerBuilder.DataRepository.GetAll<AuditLog>();
-            Assert.AreEqual(0, auditLogs.Count());
+            Assert.That(auditLogs.Count(), Is.EqualTo(0));
         }
 
     }

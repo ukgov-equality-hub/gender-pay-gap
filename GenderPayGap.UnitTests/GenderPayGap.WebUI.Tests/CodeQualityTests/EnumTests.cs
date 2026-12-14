@@ -31,9 +31,8 @@ namespace GenderPayGap.BusinessLogic.Tests.Services
                     .Select(eo => (TNumeric)(object) eo)
                     .Count(eo => eo.Equals(numericValueOfEnumOption));
 
-                Assert.AreEqual(
-                    1,
-                    numberOfEnumOptionsWithThisNumericValue,
+                Assert.That(
+                    numberOfEnumOptionsWithThisNumericValue, Is.EqualTo(1),
                     $"{typeof(TEnum)} enum has {numberOfEnumOptionsWithThisNumericValue} options with the numerical "
                     + $"value {numericValueOfEnumOption}. The numerical values of an enum must be unique.");
             }

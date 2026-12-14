@@ -40,9 +40,9 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             {
                 Password = "password"
             });
-            
+
             // Assert
-            Assert.AreEqual(user.Status, UserStatuses.Retired);
+            Assert.That(user.Status, Is.EqualTo(UserStatuses.Retired));
         }
         
         [Test]
@@ -62,9 +62,9 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             {
                 Password = "wrongpassword"
             });
-            
+
             // Assert
-            Assert.AreEqual(user.Status, UserStatuses.Active);
+            Assert.That(user.Status, Is.EqualTo(UserStatuses.Active));
         }
         
         [Test]
@@ -99,25 +99,25 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Account
             {
                 Password = "password"
             });
-            
+
             // Assert
             // Assert that organisation1 doesn't have userToDelete associated with it, but is not an orphan
-            Assert.IsEmpty(organisation1.UserOrganisations.Where(uo => uo.User.Equals(userToDelete)));
-            Assert.IsFalse(organisation1.GetIsOrphan());
-            
+            Assert.That(organisation1.UserOrganisations.Where(uo => uo.User.Equals(userToDelete)), Is.Empty);
+            Assert.That(organisation1.GetIsOrphan(), Is.False);
+
             // Assert that organisation2 is now an orphan
-            Assert.IsTrue(organisation2.GetIsOrphan());
-            
+            Assert.That(organisation2.GetIsOrphan(), Is.True);
+
             // Assert that there are two emails: 1 'Close Account' email to the user, 1 'Orphan Organisation' email to GEO
-            Assert.AreEqual(2, controllerBuilder.EmailsSent.Count);
+            Assert.That(controllerBuilder.EmailsSent.Count, Is.EqualTo(2));
 
             NotifyEmail userEmail = controllerBuilder.EmailsSent.SingleOrDefault(ne => ne.EmailAddress == userToDelete.EmailAddress);
-            Assert.NotNull(userEmail);
-            Assert.AreEqual(EmailTemplates.SendCloseAccountCompletedEmail, userEmail.TemplateId, $"Expected the correct templateId to be in the email send queue, expected {EmailTemplates.SendCloseAccountCompletedEmail}");
+            Assert.That(userEmail, Is.Not.Null);
+            Assert.That(userEmail.TemplateId, Is.EqualTo(EmailTemplates.SendCloseAccountCompletedEmail), $"Expected the correct templateId to be in the email send queue, expected {EmailTemplates.SendCloseAccountCompletedEmail}");
 
             NotifyEmail geoEmail = controllerBuilder.EmailsSent.SingleOrDefault(ne => ne.EmailAddress == Global.GeoDistributionList[0]);
-            Assert.NotNull(geoEmail);
-            Assert.AreEqual(EmailTemplates.SendGeoOrphanOrganisationEmail, geoEmail.TemplateId, $"Expected the correct templateId to be in the email send queue, expected {EmailTemplates.SendGeoOrphanOrganisationEmail}");
+            Assert.That(geoEmail, Is.Not.Null);
+            Assert.That(geoEmail.TemplateId, Is.EqualTo(EmailTemplates.SendGeoOrphanOrganisationEmail), $"Expected the correct templateId to be in the email send queue, expected {EmailTemplates.SendGeoOrphanOrganisationEmail}");
         }
 
     }

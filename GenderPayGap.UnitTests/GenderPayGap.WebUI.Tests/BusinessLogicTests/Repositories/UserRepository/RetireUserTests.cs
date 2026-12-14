@@ -51,9 +51,9 @@ namespace Repositories.UserRepository
             testUserRepo.RetireUser(currentUser);
 
             // Assert
-            Assert.IsTrue(saveChangesCalled, "Expected SaveChanges to be called");
-            Assert.AreEqual(currentUser.Status, UserStatuses.Retired, "Expected to change status to retired");
-            Assert.AreEqual(currentUser.StatusDetails, "User retired", "Expected retire status details to be set");
+            Assert.That(saveChangesCalled, Is.True, "Expected SaveChanges to be called");
+            Assert.That(currentUser.Status, Is.EqualTo(UserStatuses.Retired), "Expected to change status to retired");
+            Assert.That(currentUser.StatusDetails, Is.EqualTo("User retired"), "Expected retire status details to be set");
         }
 
         [TestCase("active1@ad5bda75-e514-491b-b74d-4672542cbd15.com", UserStatuses.New)]
@@ -70,8 +70,8 @@ namespace Repositories.UserRepository
             var actualException = Assert.Throws<ArgumentException>(() => testUserRepo.RetireUser(currentUser));
 
             // Assert
-            Assert.AreEqual("Can only retire active users. UserId=23322", actualException.Message, "Expected exception message to match");
-            Assert.AreEqual(testStatus, currentUser.Status, "Expected status to still be the same");
+            Assert.That(actualException.Message, Is.EqualTo("Can only retire active users. UserId=23322"), "Expected exception message to match");
+            Assert.That(currentUser.Status, Is.EqualTo(testStatus), "Expected status to still be the same");
         }
 
         [TestCase(null, "Value cannot be null. (Parameter 'userToRetire')")]
@@ -81,7 +81,7 @@ namespace Repositories.UserRepository
             var actualException = Assert.Throws<ArgumentNullException>(() => testUserRepo.RetireUser(testUserArg));
 
             // Assert
-            Assert.AreEqual(expectedErrorMessage, actualException.Message, "Expected exception message to match");
+            Assert.That(actualException.Message, Is.EqualTo(expectedErrorMessage), "Expected exception message to match");
         }
 
     }
