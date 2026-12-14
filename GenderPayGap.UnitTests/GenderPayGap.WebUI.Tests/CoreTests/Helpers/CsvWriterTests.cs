@@ -20,7 +20,7 @@ namespace GenderPayGap.Core.Tests.Helpers
             var actualCsvRow = WebUI.Helpers.CsvWriter.Write(WriteValue(value));
 
             // Assert
-            Assert.AreEqual(expectedCsvRow, actualCsvRow);
+            Assert.That(actualCsvRow, Is.EqualTo(expectedCsvRow));
         }
 
         [Test]
@@ -34,7 +34,7 @@ namespace GenderPayGap.Core.Tests.Helpers
             var actualCsvRow = WebUI.Helpers.CsvWriter.Write(WriteValue(value));
 
             // Assert
-            Assert.AreEqual(expectedCsvRow, actualCsvRow);
+            Assert.That(actualCsvRow, Is.EqualTo(expectedCsvRow));
         }
 
         [Test]
@@ -48,7 +48,7 @@ namespace GenderPayGap.Core.Tests.Helpers
             var actualCsvRow = WebUI.Helpers.CsvWriter.Write(WriteValue(value));
 
             // Assert
-            Assert.AreEqual(expectedCsvRow, actualCsvRow);
+            Assert.That(actualCsvRow, Is.EqualTo(expectedCsvRow));
         }
 
         private Func<MemoryStream, StreamReader, StreamWriter, CsvWriter, string> WriteValue<T>(T value)

@@ -17,9 +17,8 @@ namespace Tests
             TimeSpan actualOffsetCurrentDateTimeForSite = Global.OffsetCurrentDateTimeForSite;
 
             // Assert
-            Assert.AreEqual(
-                expectedOffsetCurrentDateTimeForSite,
-                actualOffsetCurrentDateTimeForSite,
+            Assert.That(
+                actualOffsetCurrentDateTimeForSite, Is.EqualTo(expectedOffsetCurrentDateTimeForSite),
                 "This value is expected to be configured as 917 days and 0 hours on the 'appsettings.json' file");
         }
 

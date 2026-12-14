@@ -688,13 +688,13 @@ namespace GenderPayGap.WebUI.Tests.Controllers.Administration
 
         private void AssertReturnsAreDisplayed(ViewResult result, params Return[] returns)
         {
-            Assert.NotNull(result);
+            Assert.That(result, Is.Not.Null);
             var model = result.Model as List<Return>;
-            Assert.AreEqual(returns.Length, model.Count);
+            Assert.That(model.Count, Is.EqualTo(returns.Length));
 
             foreach (Return ret in returns)
             {
-                Assert.Contains(ret, model);
+                Assert.That(model, Does.Contain(ret));
             }
         }
 

@@ -52,8 +52,8 @@ namespace Repositories.UserRepository
             testRegistrationRepo.RemoveRetiredUserRegistrations(testRetiredUser);
 
             // Assert user org removed
-            Assert.IsFalse(
-                mockDataRepo.GetAll<UserOrganisation>().Any(uo => uo.UserId == testRetiredUser.UserId),
+            Assert.That(
+                mockDataRepo.GetAll<UserOrganisation>().Any(uo => uo.UserId == testRetiredUser.UserId), Is.False,
                 "Expected no registrations");
         }
 

@@ -51,9 +51,9 @@ namespace Repositories.UserRepository
             bool actualResult = testUserRepo.CheckPassword(testUser, testPassword);
 
             // Assert
-            Assert.IsTrue(actualResult, "Expected correct password to return true");
-            Assert.IsTrue(saveChangesCalled, "Expected save changes to be called");
-            Assert.Zero(testUser.LoginAttempts, "Expected user login attempts to be 0");
+            Assert.That(actualResult, Is.True, "Expected correct password to return true");
+            Assert.That(saveChangesCalled, Is.True, "Expected save changes to be called");
+            Assert.That(testUser.LoginAttempts, Is.Zero, "Expected user login attempts to be 0");
         }
 
         [Test]
@@ -78,9 +78,9 @@ namespace Repositories.UserRepository
                 bool actualResult = testUserRepo.CheckPassword(testUser, testPassword);
 
                 // Assert
-                Assert.IsFalse(actualResult, "Expected wrong password to return false");
-                Assert.IsTrue(saveChangesCalled, "Expected save changes to be called");
-                Assert.AreEqual(attempt, testUser.LoginAttempts, $"Expected user login attempts to be {attempt}");
+                Assert.That(actualResult, Is.False, "Expected wrong password to return false");
+                Assert.That(saveChangesCalled, Is.True, "Expected save changes to be called");
+                Assert.That(testUser.LoginAttempts, Is.EqualTo(attempt), $"Expected user login attempts to be {attempt}");
             }
         }
 

@@ -26,9 +26,9 @@ namespace GenderPayGap.WebUI.Tests.Controllers
             var result = controller.CookieConsent(cookieConsent) as RedirectToActionResult;
 
             // Assert
-            Assert.NotNull(result);
-            Assert.AreEqual(result.ControllerName, "Homepage");
-            Assert.AreEqual(result.ActionName, "Index");
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result.ControllerName, Is.EqualTo("Homepage"));
+            Assert.That(result.ActionName, Is.EqualTo("Index"));
         }
 
         [Test]

@@ -10,16 +10,14 @@ namespace GenderPayGap.WebUI.Tests.Services
 
         private void AssertListEqual(List<string> listOne, List<string> listTwo)
         {
-            Assert.AreEqual(
-                listOne.Count,
-                listTwo.Count,
+            Assert.That(
+                listTwo.Count, Is.EqualTo(listOne.Count),
                 $"Lists not equal:\nList 1: {JsonConvert.SerializeObject(listOne)}\nList 2: {JsonConvert.SerializeObject(listTwo)}\n");
 
             for (var i = 0; i < listOne.Count; i++)
             {
-                Assert.AreEqual(
-                    listOne[i],
-                    listTwo[i],
+                Assert.That(
+                    listTwo[i], Is.EqualTo(listOne[i]),
                     $"Lists not equal:\nList 1: {JsonConvert.SerializeObject(listOne)}\nList 2: {JsonConvert.SerializeObject(listTwo)}\n");
             }
         }

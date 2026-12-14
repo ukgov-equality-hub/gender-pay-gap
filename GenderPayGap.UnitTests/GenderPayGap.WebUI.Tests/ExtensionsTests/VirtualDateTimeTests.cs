@@ -35,7 +35,7 @@ namespace GenderPayGap.Extensions.Tests
             string errorMessage =
                 $"The dateTime returned from GpgVirtualDateTime.Now was expected to be between {lowerBound} and {upperBound}, but it was actually {actualDateTime}.";
 
-            Assert.IsTrue(expectedResult, errorMessage);
+            Assert.That(expectedResult, Is.True, errorMessage);
         }
 
     }

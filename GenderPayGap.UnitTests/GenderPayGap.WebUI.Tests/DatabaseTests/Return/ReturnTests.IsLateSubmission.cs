@@ -33,7 +33,7 @@ namespace GenderPayGap.Database.ReturnTests
             bool actual = testReturn.IsLateSubmission;
 
             // Assert
-            Assert.AreEqual(true, actual);
+            Assert.That(actual, Is.EqualTo(true));
         }
 
         [TestCase(SectorTypes.Public, ScopeStatuses.InScope)]
@@ -56,7 +56,7 @@ namespace GenderPayGap.Database.ReturnTests
             bool actual = testReturn.IsLateSubmission;
 
             // Assert
-            Assert.AreEqual(false, actual);
+            Assert.That(actual, Is.EqualTo(false));
         }
 
         [Test]
@@ -76,7 +76,7 @@ namespace GenderPayGap.Database.ReturnTests
             bool actual = testReturn.IsLateSubmission;
 
             // Assert
-            Assert.AreEqual(false, actual);
+            Assert.That(actual, Is.EqualTo(false));
         }
 
         [TestCase(SectorTypes.Public, ScopeStatuses.InScope)]
@@ -101,7 +101,7 @@ namespace GenderPayGap.Database.ReturnTests
             bool actual = testReturn.IsLateSubmission;
 
             // Assert
-            Assert.AreEqual(false, actual);
+            Assert.That(actual, Is.EqualTo(false));
         }
 
         [TestCaseSource(nameof(reportingStartYearsToExcludeFromLateFlagEnforcement))]
@@ -116,7 +116,7 @@ namespace GenderPayGap.Database.ReturnTests
             bool actual = testReturn.IsLateSubmission;
 
             // Assert
-            Assert.AreEqual(false, actual);
+            Assert.That(actual, Is.EqualTo(false));
         }
 
         private int GetRandomReportingYear(bool ignoreYearsExcludedFromLateFlagEnforcement = false)

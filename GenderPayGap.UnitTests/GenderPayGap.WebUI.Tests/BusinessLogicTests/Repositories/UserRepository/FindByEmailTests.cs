@@ -47,8 +47,8 @@ namespace Repositories.UserRepository
             User actualUser = testUserRepo.FindByEmail(testFindEmail, testStatusFilter);
 
             // Assert
-            Assert.AreEqual(testFindEmail, actualUser.EmailAddress, "Expected email to match");
-            Assert.AreEqual(testExpectedStatus, actualUser.Status, "Expected user status to match");
+            Assert.That(actualUser.EmailAddress, Is.EqualTo(testFindEmail), "Expected email to match");
+            Assert.That(actualUser.Status, Is.EqualTo(testExpectedStatus), "Expected user status to match");
         }
 
         [TestCase("new1@ad5bda75-e514-491b-b74d-4672542cbd15.com", UserStatuses.New, UserStatuses.Retired)]
@@ -59,8 +59,8 @@ namespace Repositories.UserRepository
             User actualUser = testUserRepo.FindByEmail(testFindEmail, testStatusFilters);
 
             // Assert
-            Assert.AreEqual(testFindEmail, actualUser.EmailAddress, "Expected email to match");
-            Assert.IsTrue(testStatusFilters.Contains(actualUser.Status), "Expected user status to match");
+            Assert.That(actualUser.EmailAddress, Is.EqualTo(testFindEmail), "Expected email to match");
+            Assert.That(testStatusFilters.Contains(actualUser.Status), Is.True, "Expected user status to match");
         }
 
         [TestCase("missing@ad5bda75-e514-491b-b74d-4672542cbd15.com")]
@@ -70,7 +70,7 @@ namespace Repositories.UserRepository
             User actualUser = testUserRepo.FindByEmail(testFindEmail);
 
             // Assert
-            Assert.IsNull(actualUser, "Expected user to be null");
+            Assert.That(actualUser, Is.Null, "Expected user to be null");
         }
 
     }

@@ -332,16 +332,16 @@ namespace GenderPayGap.WebUI.Tests.Search
 
         private void AssertOrganisationIsIncludedInViewingService(Organisation organisation)
         {
-            Assert.IsTrue(
+            Assert.That(
                 SearchRepository.CachedOrganisations.Exists(
-                    o => o.OrganisationId == organisation.OrganisationId && o.IncludeInViewingService));
+                    o => o.OrganisationId == organisation.OrganisationId && o.IncludeInViewingService), Is.True);
         }
 
         private void AssertOrganisationIsNotIncludedInViewingService(Organisation organisation)
         {
-            Assert.IsTrue(
+            Assert.That(
                 SearchRepository.CachedOrganisations.Exists(
-                    o => o.OrganisationId == organisation.OrganisationId && !o.IncludeInViewingService));
+                    o => o.OrganisationId == organisation.OrganisationId && !o.IncludeInViewingService), Is.True);
         }
 
     }
