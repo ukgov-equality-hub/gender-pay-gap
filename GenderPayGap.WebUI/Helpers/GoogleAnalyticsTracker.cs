@@ -1,5 +1,4 @@
-﻿using System.Net;
-using Microsoft.AspNetCore.Http.Extensions;
+﻿using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Polly;
 
@@ -98,7 +97,6 @@ namespace GenderPayGap.WebUI.Helpers
             httpClient.BaseAddress = BaseUri;
             httpClient.DefaultRequestHeaders.Clear();
             httpClient.DefaultRequestHeaders.ConnectionClose = false;
-            ServicePointManager.FindServicePoint(httpClient.BaseAddress).ConnectionLeaseTimeout = 60 * 1000;
         }
 
         public static void ConfigureRetryPolicy(ResiliencePipelineBuilder<HttpResponseMessage> builder)

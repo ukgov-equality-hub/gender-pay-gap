@@ -82,7 +82,6 @@ namespace GenderPayGap.WebUI.ExternalServices.CompaniesHouse
             httpClient.DefaultRequestHeaders.Clear();
             httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderHelper.GetBasicAuthenticationHeaderValue(ApiKey, "");
             httpClient.DefaultRequestHeaders.ConnectionClose = false;
-            ServicePointManager.FindServicePoint(httpClient.BaseAddress).ConnectionLeaseTimeout = 60 * 1000;
         }
 
         public static void ConfigureRetryPolicy(ResiliencePipelineBuilder<HttpResponseMessage> builder)
