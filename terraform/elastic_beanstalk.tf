@@ -1,6 +1,15 @@
 
+// The latest version of the ".NET 11 on Amazon Linux 2023" Elastic Beanstalk platform (e.g. "64bit Amazon Linux 2023 v3.13.0 running .NET 11")
+// We don't pin a specific version because AWS's managed platform updates (see "Managed platform updates" below) move the environment
+// on to newer minor / patch versions. If we pinned a version, each Terraform run would move the environment back to that older version.
+// To move to a new major .NET version, change ".NET 11" in this regex.
+data "aws_elastic_beanstalk_solution_stack" "main_app_elastic_beanstalk_solution_stack" {
+  most_recent = true
+  name_regex  = "^64bit Amazon Linux 2023 v[0-9.]+ running \\.NET 11$"
+}
+
 locals {
-  main_app_elastic_beanstalk_solution_stack_name = "64bit Amazon Linux 2023 v3.13.0 running .NET 11"
+  main_app_elastic_beanstalk_solution_stack_name = data.aws_elastic_beanstalk_solution_stack.main_app_elastic_beanstalk_solution_stack.name
   main_app_elastic_beanstalk_ec2_instance_type = "t4g.xlarge"
   main_app_elastic_beanstalk_root_volume_size = 64  // Disk space (in GB) to give each EC2 instance
 
@@ -279,6 +288,48 @@ resource "aws_elastic_beanstalk_environment" "main_app_elastic_beanstalk_environ
     namespace = "aws:autoscaling:updatepolicy:rollingupdate"
     name      = "PauseTime"  // How long should we pause between finishing updating one batch and starting updating the next batch
     value     = "PT0S"  // PT0S means "0 seconds" https://en.wikipedia.org/wiki/ISO_8601#Durations
+  }
+
+
+  //////////////////////////////////////////////
+  // Managed platform updates
+  // AWS automatically applies minor and patch updates to the Elastic Beanstalk platform (e.g. OS, nginx and .NET security patches)
+  // during a weekly maintenance window. They're applied as immutable updates (new instances are started before the old ones are removed)
+  // https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html
+  setting {
+    // Managed updates require enhanced health reporting
+    namespace = "aws:elasticbeanstalk:healthreporting:system"
+    name      = "SystemType"
+    value     = "enhanced"
+  }
+  setting {
+    namespace = "aws:elasticbeanstalk:managedactions"
+    name      = "ManagedActionsEnabled"
+    value     = true
+  }
+  setting {
+    // Format is "day:hour:minute" in UTC. Early Sunday morning is when the service is quietest
+    namespace = "aws:elasticbeanstalk:managedactions"
+    name      = "PreferredStartTime"
+    value     = "Sun:03:00"
+  }
+  setting {
+    // Elastic Beanstalk creates this service-linked role automatically (if it doesn't already exist)
+    namespace = "aws:elasticbeanstalk:managedactions"
+    name      = "ServiceRoleForManagedUpdates"
+    value     = "AWSServiceRoleForElasticBeanstalkManagedUpdates"
+  }
+  setting {
+    // "minor" applies both minor and patch updates (but never major updates, e.g. a new .NET version)
+    namespace = "aws:elasticbeanstalk:managedactions:platformupdate"
+    name      = "UpdateLevel"
+    value     = "minor"
+  }
+  setting {
+    // Don't replace the instances every week when there's no platform update to apply
+    namespace = "aws:elasticbeanstalk:managedactions:platformupdate"
+    name      = "InstanceRefreshEnabled"
+    value     = false
   }
 
 
