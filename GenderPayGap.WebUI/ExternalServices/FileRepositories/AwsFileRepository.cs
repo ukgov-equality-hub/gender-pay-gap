@@ -97,7 +97,8 @@ namespace GenderPayGap.WebUI.ExternalServices.FileRepositories
                 {
                     response = client.ListObjectsV2Async(request).Result;
 
-                    foreach (S3Object entry in response.S3Objects)
+                    // In AWS SDK v4, collections in responses are null (rather than empty) when there are no items
+                    foreach (S3Object entry in response.S3Objects ?? [])
                     {
                         string fileNameWithDirectory = entry.Key;
 
@@ -109,7 +110,7 @@ namespace GenderPayGap.WebUI.ExternalServices.FileRepositories
                         filePaths.Add(fileNameWithoutDirectory);
                     }
                     request.ContinuationToken = response.NextContinuationToken;
-                } while (response.IsTruncated);
+                } while (response.IsTruncated == true);
 
                 return filePaths;
             }
