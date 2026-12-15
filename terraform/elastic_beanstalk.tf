@@ -456,16 +456,6 @@ resource "aws_elastic_beanstalk_environment" "main_app_elastic_beanstalk_environ
     value     = upper(var.environment)
   }
 
-  // TEMPORARY - for the .NET 8 -> .NET 11 upgrade (EHD-2523)
-  // Terraform runs before the code is deployed, so for a short time the old .NET 8 build will be running on the new .NET 11 platform.
-  // This setting lets the .NET 8 build start on the .NET 11 runtime until the .NET 11 build is deployed.
-  // Remove this in a later release, once every environment is running the .NET 11 build.
-  setting {
-    namespace = "aws:elasticbeanstalk:application:environment"
-    name      = "DOTNET_ROLL_FORWARD"
-    value     = "Major"
-  }
-
   setting {
     namespace = "aws:elasticbeanstalk:application:environment"
     name      = "BasicAuthUsername"
