@@ -30,6 +30,7 @@ namespace GenderPayGap.Core
         public static string BasicAuthUsername => Config.GetAppSetting("BasicAuthUsername");
         public static string BasicAuthPassword => Config.GetAppSetting("BasicAuthPassword");
         public static string EhrcApiToken => Config.GetAppSetting("EhrcApiToken");
+        public static string CloudFrontOriginVerifySecret => Config.GetAppSetting("CloudFrontOriginVerifySecret");
 
         #endregion
 

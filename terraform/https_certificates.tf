@@ -85,3 +85,43 @@ resource "aws_acm_certificate_validation" "certificate_validation_waiter__www_do
   certificate_arn = aws_acm_certificate.https_certificate__www_domain_redirect[0].arn
   validation_record_fqdns = [for record in aws_route53_record.dns_records_for_https_certificate_verification__www_domain_redirect : record.fqdn]
 }
+
+
+//////////////////////////////////////////////////////////////////////////////////
+// The HTTPS certificate for the Load Balancer
+//
+// CloudFront connects to the Load Balancer over HTTPS, using the Load Balancer's "origin" domain name
+// (see "dns_record__load_balancer_origin" in route53.tf)
+
+resource "aws_acm_certificate" "https_certificate__load_balancer_origin" {
+  // This certificate is used by the Load Balancer, so it's created in the default region (eu-west-2)
+
+  domain_name       = local.load_balancer_origin_domain_name
+  validation_method = "DNS"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_route53_record" "dns_records_for_https_certificate_verification__load_balancer_origin" {
+  for_each = {
+    for dvo in aws_acm_certificate.https_certificate__load_balancer_origin.domain_validation_options : dvo.domain_name => {
+      name   = dvo.resource_record_name
+      record = dvo.resource_record_value
+      type   = dvo.resource_record_type
+    }
+  }
+
+  allow_overwrite = true
+  name            = each.value.name
+  records         = [each.value.record]
+  ttl             = 60
+  type            = each.value.type
+  zone_id         = data.aws_route53_zone.route_53_zone_for_our_domain.zone_id
+}
+
+resource "aws_acm_certificate_validation" "certificate_validation_waiter__load_balancer_origin" {
+  certificate_arn         = aws_acm_certificate.https_certificate__load_balancer_origin.arn
+  validation_record_fqdns = [for record in aws_route53_record.dns_records_for_https_certificate_verification__load_balancer_origin : record.fqdn]
+}
