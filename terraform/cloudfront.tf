@@ -33,6 +33,16 @@ locals {
   distribution__origin_id = "${var.service_name_hyphens}--${var.environment_hyphens}--origin"
 }
 
+// Secret header, so the app can tell that a request came through our CloudFront distribution
+//
+// The Load Balancer only accepts traffic from CloudFront's IP addresses (see load_balancer_security_group.tf)
+// but those IP addresses are shared by every CloudFront distribution (including other people's!)
+// So, CloudFront adds this secret header to every request, and the app rejects requests without it.
+resource "random_password" "cloudfront_origin_verify_secret" {
+  length  = 64
+  special = false
+}
+
 resource "aws_cloudfront_distribution" "distribution" {
   // CloudFront distributions have to be created in the us-east-1 region (for some reason!)
   provider = aws.us-east-1
@@ -40,19 +50,22 @@ resource "aws_cloudfront_distribution" "distribution" {
   comment = "${var.service_name_hyphens}--${var.environment_hyphens}"
 
   origin {
-    domain_name = aws_elastic_beanstalk_environment.main_app_elastic_beanstalk_environment.cname
+    // Connect to the Load Balancer over HTTPS, using its "origin" domain name (see "dns_record__load_balancer_origin" in route53.tf)
+    domain_name = aws_route53_record.dns_record__load_balancer_origin.fqdn
     origin_id = local.distribution__origin_id
 
     custom_origin_config {
       http_port = 80
       https_port = 443
-      origin_protocol_policy = "http-only"
+      origin_protocol_policy = "https-only"
       origin_ssl_protocols = ["TLSv1.2"]
     }
-    
+
+    // The app rejects requests that don't have this secret header (see CloudFrontOriginVerifyMiddleware)
+    // Note: we no longer need to add an "X-Forwarded-Proto" header - the Load Balancer sets it to "https" itself
     custom_header {
-      name  = "X-Forwarded-Proto"
-      value = "https"
+      name  = "X-Origin-Verify"
+      value = random_password.cloudfront_origin_verify_secret.result
     }
   }
 

@@ -256,6 +256,13 @@ namespace GenderPayGap.WebUI
                 app.Urls.Add($"http://*:{Environment.GetEnvironmentVariable("PORT")}/");
             }
 
+            if (CloudFrontOriginVerifyMiddleware.IsEnabled())
+            {
+                // Reject requests that didn't come through our CloudFront distribution
+                // This runs first, so these requests can't reach anything else (including the static files)
+                app.UseMiddleware<CloudFrontOriginVerifyMiddleware>(Global.CloudFrontOriginVerifySecret);
+            }
+
             app.UseForwardedHeaders();
 
             if (Config.IsLocal())

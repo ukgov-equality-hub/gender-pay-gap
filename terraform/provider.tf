@@ -7,6 +7,10 @@ terraform {
       source = "hashicorp/aws"
       version = "~> 5.82"
     }
+    random = {
+      source = "hashicorp/random"
+      version = "~> 3.6"
+    }
   }
 
   backend "s3" {}

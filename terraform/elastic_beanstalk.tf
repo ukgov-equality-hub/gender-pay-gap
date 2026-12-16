@@ -16,7 +16,7 @@ locals {
   main_app_elastic_beanstalk_min_instances = 2
   main_app_elastic_beanstalk_max_instances = 12
 
-  main_app_elastic_beanstalk_health_check_path = "/health-check"  // It would be nice if this was a dedicated "/health-check" endpoint that's unauthenticated
+  main_app_elastic_beanstalk_health_check_path = "/health-check"
   main_app_elastic_beanstalk_health_check_matcher_http_code = 200
 }
 
@@ -138,38 +138,35 @@ resource "aws_elastic_beanstalk_environment" "main_app_elastic_beanstalk_environ
 
 
   //////////////////////////////////
-  // Load Balancer Listener
+  // Load Balancer Listeners
+  // CloudFront connects to the Load Balancer over HTTPS only (see https_certificates.tf)
+  // so the default HTTP (port 80) listener is turned off
   setting {
     namespace = "aws:elbv2:listener:default"
     name      = "ListenerEnabled"
-    value     = "true"  // was false // disabled. we create our own port 80 listener which redirects to https
+    value     = "false"
   }
 
-  // HTTPS secure listener config
-  //  setting {
-  //    namespace = "aws:elbv2:listener:443"
-  //    name      = "ListenerEnabled"
-  //    value     = "true"
-  //  }
-  //
-  //  setting {
-  //    namespace = "aws:elbv2:listener:443"
-  //    name      = "Protocol"
-  //    value     = "HTTPS"
-  //  }
-  //
-  //  setting {
-  //    namespace = "aws:elbv2:listener:443"
-  //    name      = "SSLCertificateArns"
-  //    value     = var.ELB_LOAD_BALANCER_SSL_CERTIFICATE_ARN
-  //  }
-  //
-  //  setting {
-  //    namespace = "aws:elbv2:listener:default"
-  //    name = "SSLPolicy"
-  //    value = "ELBSecurityPolicy-2016-08"
-  //  }
-  //
+  setting {
+    namespace = "aws:elbv2:listener:443"
+    name      = "ListenerEnabled"
+    value     = "true"
+  }
+  setting {
+    namespace = "aws:elbv2:listener:443"
+    name      = "Protocol"
+    value     = "HTTPS"
+  }
+  setting {
+    namespace = "aws:elbv2:listener:443"
+    name      = "SSLCertificateArns"
+    value     = aws_acm_certificate_validation.certificate_validation_waiter__load_balancer_origin.certificate_arn
+  }
+  setting {
+    namespace = "aws:elbv2:listener:443"
+    name      = "SSLPolicy"
+    value     = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  }
 
 
   ////////////////////////
@@ -485,6 +482,11 @@ resource "aws_elastic_beanstalk_environment" "main_app_elastic_beanstalk_environ
     namespace = "aws:elasticbeanstalk:application:environment"
     name      = "EhrcApiToken"
     value     = var.EHRC_API_TOKEN
+  }
+  setting {
+    namespace = "aws:elasticbeanstalk:application:environment"
+    name      = "CloudFrontOriginVerifySecret"
+    value     = random_password.cloudfront_origin_verify_secret.result
   }
   setting {
     namespace = "aws:elasticbeanstalk:application:environment"
