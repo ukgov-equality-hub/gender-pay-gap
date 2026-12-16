@@ -35,8 +35,6 @@ on:
         required: true
       DEFAULT_ENCRYPTION_IV:
         required: true
-      DATA_MIGRATION_PASSWORD:
-        required: true
       COMPANIES_HOUSE_API_KEY:
         required: true
       GOV_UK_NOTIFY_API_KEY:
@@ -92,7 +90,6 @@ jobs:
           -var "POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}" \
           -var "DEFAULT_ENCRYPTION_KEY=${{ secrets.DEFAULT_ENCRYPTION_KEY }}" \
           -var "DEFAULT_ENCRYPTION_IV=${{ secrets.DEFAULT_ENCRYPTION_IV }}" \
-          -var "DATA_MIGRATION_PASSWORD=${{ secrets.DATA_MIGRATION_PASSWORD }}" \
           -var "COMPANIES_HOUSE_API_KEY=${{ secrets.COMPANIES_HOUSE_API_KEY }}" \
           -var "GOV_UK_NOTIFY_API_KEY=${{ secrets.GOV_UK_NOTIFY_API_KEY }}" \
           -var "BASIC_AUTH_USERNAME=${{ secrets.BASIC_AUTH_USERNAME }}" \

@@ -66,11 +66,6 @@ variable "DEFAULT_ENCRYPTION_IV" {
   sensitive = true
 }
 
-variable "DATA_MIGRATION_PASSWORD" {
-  type = string
-  sensitive = true
-}
-
 variable "COMPANIES_HOUSE_API_KEY" {
   type = string
   sensitive = true

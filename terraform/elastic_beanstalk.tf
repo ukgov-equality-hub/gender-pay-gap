@@ -473,11 +473,6 @@ resource "aws_elastic_beanstalk_environment" "main_app_elastic_beanstalk_environ
   }
   setting {
     namespace = "aws:elasticbeanstalk:application:environment"
-    name      = "DataMigrationPassword"
-    value     = var.DATA_MIGRATION_PASSWORD
-  }
-  setting {
-    namespace = "aws:elasticbeanstalk:application:environment"
     name      = "DefaultEncryptionKey"
     value     = var.DEFAULT_ENCRYPTION_KEY
   }
