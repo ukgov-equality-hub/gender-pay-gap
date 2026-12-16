@@ -130,9 +130,9 @@ public class ManageOrganisationViewModel
         OrganisationScope scopeForYear = Organisation.GetScopeForYear(reportingYear);
     
         return scopeForYear == null ||
-               scopeForYear.IsScopePresumed() ||
                scopeForYear.SectorStatus == SectorStatuses.Presumed ||
-               !scopeForYear.NumberOfEmployees.HasValue;
+               (!scopeForYear.NumberOfEmployees.HasValue && !scopeForYear.NumberOfEmployeesSkipped) ||
+               scopeForYear.IsScopePresumed();
     }
     
     public TagViewModel UpdateBusinessInfoStatusTag(int reportingYear)
