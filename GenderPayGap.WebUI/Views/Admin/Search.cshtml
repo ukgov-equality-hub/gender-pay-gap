@@ -68,8 +68,7 @@
                             </div>
                             <div class="govuk-radios__item" style="margin-right: 0;">
                                 <input class="govuk-radios__input" id="changed-name" name="orderBy" type="radio" value="relevance"
-                                       @{if (Model.OrderBy == "relevance") { <text> checked </text>}}
-                                       onchange="submitSearchForm();">
+                                       @{if (Model.OrderBy == "relevance") { <text> checked </text>}}>
                                 <label for="changed-name"
                                        class="govuk-label govuk-radios__label"
                                        style="max-width: unset">
@@ -78,8 +77,7 @@
                             </div>
                             <div class="govuk-radios__item" style="margin-right: 0;">
                                 <input class="govuk-radios__input" id="changed-name-2" name="orderBy" type="radio" value="alphabetically"
-                                       @{if (Model.OrderBy == "alphabetically") { <text> checked </text>}}
-                                       onchange="submitSearchForm();">
+                                       @{if (Model.OrderBy == "alphabetically") { <text> checked </text>}}>
                                 <label for="changed-name-2"
                                        class="govuk-label govuk-radios__label"
                                        style="max-width: unset">
@@ -97,6 +95,9 @@
             function submitSearchForm() {
                 document.getElementById('search-form').submit();
             }
+            document.querySelectorAll('input[name="orderBy"]').forEach(function (radio) {
+                radio.addEventListener('change', submitSearchForm);
+            });
         </script>
 
         @if (Model.SearchResults != null)

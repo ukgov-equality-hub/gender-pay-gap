@@ -121,9 +121,6 @@ namespace GenderPayGap.Core
                 {"X-Content-Type-Options", "nosniff"},
                 {"X-Frame-Options", "DENY"},
                 {"X-Permitted-Cross-Domain-Policies", "master-only"},
-                {"X-Xss-Protection", "1; mode=block;"},
-                {"Content-Security-Policy", "frame-ancestors 'none'"},
-                {"X-Content-Security-Policy", "frame-ancestors 'none'"},
                 {"Referrer-Policy", "origin-when-cross-origin"},
                 {"Strict-Transport-Security", "max-age=31536000; includeSubDomains"},
             };
