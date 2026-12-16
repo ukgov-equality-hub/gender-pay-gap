@@ -93,10 +93,6 @@
                                                  + "(furlough), they would no longer count as 'full-pay relevant employees'. "
                                                  + "If your organisation had three or fewer full-pay relevant employees on the "
                                                  + "snapshot date, you can opt-out of providing quarter data by checking this box.")
-                            },
-                            Attributes = new Dictionary<string, string>
-                            {
-                                { "onchange", "showOrHidePayQuarters();" }
                             }
                         }
                         )
@@ -338,6 +334,12 @@
             else {
                 payQuarters.style.display = "block";
             }
+        }
+
+        // The checkbox only appears for reporting years affected by the furlough scheme
+        const optedOutOfReportingPayQuartersCheckbox = document.getElementById("OptedOutOfReportingPayQuarters");
+        if (optedOutOfReportingPayQuartersCheckbox) {
+            optedOutOfReportingPayQuartersCheckbox.addEventListener("change", showOrHidePayQuarters);
         }
     </script>
 }

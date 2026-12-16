@@ -29,6 +29,9 @@ namespace GenderPayGap.WebUI.Helpers
                         }
                     }
 
+                    // The Content Security Policy is different for each request (it contains a random nonce)
+                    httpContext.Response.Headers["Content-Security-Policy"] = ContentSecurityPolicyHelper.GetContentSecurityPolicy(httpContext);
+
                     foreach (string securityHeaderName in Global.SecurityHeadersToRemove)
                     {
                         httpContext.Response.Headers.Remove(securityHeaderName);

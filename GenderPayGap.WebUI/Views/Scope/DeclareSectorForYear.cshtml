@@ -124,7 +124,7 @@
                     <p class="govuk-body">
                         Then, you can
                         <a href="#"
-                           onclick="document.getElementById('skip-question-form').submit();"
+                           id="skip-question-link"
                            class="govuk-link">
                             skip this question</a>.
                     </p>
@@ -155,3 +155,10 @@
         
     </div>
 </div>
+
+<script>
+    document.getElementById('skip-question-link').addEventListener('click', function (event) {
+        event.preventDefault();
+        document.getElementById('skip-question-form').submit();
+    });
+</script>
