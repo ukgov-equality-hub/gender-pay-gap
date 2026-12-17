@@ -57,7 +57,7 @@
 }
 else
 {
-    <table class="govuk-table">
+    <table class="govuk-table admin-return-details-table">
         <thead class="govuk-table__head">
             <tr class="govuk-table__row">
                 <th scope="col" class="govuk-table__header">Year</th>
@@ -74,9 +74,25 @@ else
             </tr>
         </thead>
         <tbody class="govuk-table__body">
-            @{ int previousReportingYear = 0; }
-            @foreach (OrganisationScope scope in Model.OrganisationScopes.OrderByDescending(s => s.ReportingYear).ThenByDescending(s => s.ScopeStatusDate))
+            @{
+                int previousReportingYear = 0;
+                List<OrganisationScope> orderedScopes = Model.OrganisationScopes
+                    .OrderByDescending(s => s.ReportingYear)
+                    .ThenByDescending(s => s.ScopeStatusDate)
+                    .ToList();
+            }
+            @for (int i = 0; i < orderedScopes.Count; i++)
             {
+                OrganisationScope scope = orderedScopes[i];
+
+                // The scopes are ordered newest first, so the previous version is the next row (if it's for the same reporting year)
+                OrganisationScope previousScope = i < orderedScopes.Count - 1 && orderedScopes[i + 1].ReportingYear == scope.ReportingYear
+                    ? orderedScopes[i + 1]
+                    : null;
+
+                Func<bool, string> ChangedClass = (isChanged => previousScope != null && isChanged ? "value-changed-from-previous-return" : null);
+                Func<string, string, bool> StringsDiffer = ((a, b) => (string.IsNullOrEmpty(a) ? null : a) != (string.IsNullOrEmpty(b) ? null : b));
+
                 <tr class="govuk-table__row">
                     @if (scope.ReportingYear == previousReportingYear)
                     {
@@ -88,15 +104,15 @@ else
                             @(ReportingYearsHelper.FormatYearAsReportingPeriod(scope.ReportingYear))
                         </th>
                     }
-                    <td class="govuk-table__cell">@(scope.ScopeStatus)</td>
-                    <td class="govuk-table__cell">@(scope.StatusDetails)</td>
-                    <td class="govuk-table__cell">@(scope.Reason)</td>
-                    <td class="govuk-table__cell">
+                    <td class="govuk-table__cell @(ChangedClass(scope.ScopeStatus != previousScope?.ScopeStatus))">@(scope.ScopeStatus)</td>
+                    <td class="govuk-table__cell @(ChangedClass(StringsDiffer(scope.StatusDetails, previousScope?.StatusDetails)))">@(scope.StatusDetails)</td>
+                    <td class="govuk-table__cell @(ChangedClass(StringsDiffer(scope.Reason, previousScope?.Reason)))">@(scope.Reason)</td>
+                    <td class="govuk-table__cell @(ChangedClass(scope.ReadGuidance != previousScope?.ReadGuidance))">
                         @(scope.ReadGuidance.HasValue ? scope.ReadGuidance.Value ? "Yes" : "No" : "-")
                     </td>
-                    <td class="govuk-table__cell">@(scope.Sector.HasValue ? scope.Sector.Value.GetDisplayName() : "none")</td>
-                    <td class="govuk-table__cell">@(scope.SectorStatus)</td>
-                    <td class="govuk-table__cell">@(scope.NumberOfEmployees) @(scope.NumberOfEmployeesSkipped ? "skipped" : null)</td>
+                    <td class="govuk-table__cell @(ChangedClass(scope.Sector != previousScope?.Sector))">@(scope.Sector.HasValue ? scope.Sector.Value.GetDisplayName() : "none")</td>
+                    <td class="govuk-table__cell @(ChangedClass(scope.SectorStatus != previousScope?.SectorStatus))">@(scope.SectorStatus)</td>
+                    <td class="govuk-table__cell @(ChangedClass(scope.NumberOfEmployees != previousScope?.NumberOfEmployees || scope.NumberOfEmployeesSkipped != previousScope?.NumberOfEmployeesSkipped))">@(scope.NumberOfEmployees) @(scope.NumberOfEmployeesSkipped ? "skipped" : null)</td>
                     <td class="govuk-table__cell">@(scope.ScopeStatusDate.ToString("d MMM yyyy"))</td>
                     <td class="govuk-table__cell">@(scope.Status)</td>
                     @if (scope.ReportingYear == previousReportingYear)
