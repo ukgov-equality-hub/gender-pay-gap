@@ -191,6 +191,9 @@ namespace GenderPayGap.Database
                 newOrganisationScope.Reason = currentScope.Reason;
                 newOrganisationScope.ReadGuidance = currentScope.ReadGuidance;
                 
+                newOrganisationScope.NumberOfEmployees = currentScope.NumberOfEmployees;
+                newOrganisationScope.NumberOfEmployeesSkipped = currentScope.NumberOfEmployeesSkipped;
+                
                 newOrganisationScope.Sector = currentScope.Sector;
                 newOrganisationScope.SectorStatus = currentScope.SectorStatus;
             }
