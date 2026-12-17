@@ -1,0 +1,191 @@
+@using GenderPayGap.Core
+@using GenderPayGap.Core.Helpers
+@using GenderPayGap.Database
+@using GovUkDesignSystemDotNet
+@using Microsoft.AspNetCore.Html
+@using GenderPayGap.WebUI.Controllers.ActionPlans
+@model GenderPayGap.WebUI.Models.ActionPlans.CustomActionReviewViewModel
+
+@{
+    string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
+    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
+    CustomAction customAction = Model.CustomAction;
+    long customActionId = customAction.CustomActionId;
+
+    string titleAndStatusUrl = Url.Action("CustomActionTitleAndStatusGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId, returnToReview = true});
+    string descriptionUrl = Url.Action("CustomActionDescriptionGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId, returnToReview = true});
+    string newEvidenceUrl = Url.Action("CustomActionNewEvidenceGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId});
+    string actionsListUrl = Url.Action(Model.ActionTag == ActionTag.GenderPayGap ? "ActionPlanSelectActionsGenderPayGapGet" : "ActionPlanSelectActionsMenopauseGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear}, null, null, ActionPlanController.CustomActionsSectionAnchor);
+    string deleteCustomActionUrl = Url.Action("CustomActionDeleteGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId});
+
+    ViewBag.Title = $"Review your custom action - Custom action to {Model.ActionsTo} - Action plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
+
+    // Renders the value, or a red "Incomplete" tag if it is empty
+    async Task TextValueOrIncomplete(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            @await Html.GovUkTag(new()
+            {
+                HtmlOrText = new("Incomplete"),
+                Classes = ["govuk-tag--red"],
+            })
+        }
+        else
+        {
+            <span style="white-space: pre-wrap;">@(value)</span>
+        }
+    }
+}
+
+@section BeforeMain {
+    @await Html.PartialAsync("_CustomActionBreadcrumbs", Model)
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+        <span class="govuk-caption-l">Custom action to @(Model.ActionsTo)</span>
+        <h1 class="govuk-heading-l">
+            Review your custom action
+        </h1>
+
+        @if (!customAction.IsComplete)
+        {
+            <div class="govuk-inset-text">
+                This custom action is incomplete.
+                You can save it and come back later, but you must complete all the sections marked ‘Incomplete’ before you can publish your action plan.
+            </div>
+        }
+
+        <h2 class="govuk-heading-m">Action details</h2>
+        <p class="govuk-body">This information will be published as part of your action plan.</p>
+
+        <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+            <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">Title</dt>
+                <dd class="govuk-summary-list__value">
+                    @{ await TextValueOrIncomplete(customAction.Title); }
+                </dd>
+                <dd class="govuk-summary-list__actions">
+                    <a href="@(titleAndStatusUrl)" class="govuk-link">
+                        Change<span class="govuk-visually-hidden"> title</span>
+                    </a>
+                </dd>
+            </div>
+            <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">Status</dt>
+                <dd class="govuk-summary-list__value">
+                    @(customAction.NewStatus.GetDisplayName())
+                </dd>
+                <dd class="govuk-summary-list__actions">
+                    <a href="@(titleAndStatusUrl)" class="govuk-link">
+                        Change<span class="govuk-visually-hidden"> status</span>
+                    </a>
+                </dd>
+            </div>
+            <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">Description</dt>
+                <dd class="govuk-summary-list__value">
+                    @{ await TextValueOrIncomplete(customAction.Description); }
+                </dd>
+                <dd class="govuk-summary-list__actions">
+                    <a href="@(descriptionUrl)" class="govuk-link">
+                        Change<span class="govuk-visually-hidden"> description</span>
+                    </a>
+                </dd>
+            </div>
+            <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">Supporting text</dt>
+                <dd class="govuk-summary-list__value">
+                    @{ await TextValueOrIncomplete(customAction.SupportingText); }
+                </dd>
+                <dd class="govuk-summary-list__actions">
+                    <a href="@(descriptionUrl)" class="govuk-link">
+                        Change<span class="govuk-visually-hidden"> supporting text</span>
+                    </a>
+                </dd>
+            </div>
+        </dl>
+
+        <h2 class="govuk-heading-m">Evidence</h2>
+        <p class="govuk-body">This information will not be published as part of your action plan.</p>
+
+        @if (Model.Evidences.Count == 0)
+        {
+            <dl class="govuk-summary-list">
+                <div class="govuk-summary-list__row">
+                    <dt class="govuk-summary-list__key">Evidence</dt>
+                    <dd class="govuk-summary-list__value">
+                        @await Html.GovUkTag(new()
+                        {
+                            HtmlOrText = new("Incomplete"),
+                            Classes = ["govuk-tag--red"],
+                        })
+                    </dd>
+                    <dd class="govuk-summary-list__actions">
+                        <a href="@(newEvidenceUrl)" class="govuk-link">
+                            Add<span class="govuk-visually-hidden"> evidence</span>
+                        </a>
+                    </dd>
+                </div>
+            </dl>
+        }
+
+        @for (int i = 0; i < Model.Evidences.Count; i++)
+        {
+            CustomActionEvidence evidence = Model.Evidences[i];
+            string evidenceName = $"Evidence {i + 1}";
+            string evidenceUrl = Url.Action("CustomActionEvidenceGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId, evidenceId = evidence.CustomActionEvidenceId});
+            string removeEvidenceUrl = Url.Action("CustomActionRemoveEvidenceGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId, evidenceId = evidence.CustomActionEvidenceId});
+
+            <div class="govuk-summary-card">
+                <div class="govuk-summary-card__title-wrapper">
+                    <h3 class="govuk-summary-card__title">@(evidenceName)</h3>
+                    <ul class="govuk-summary-card__actions">
+                        <li class="govuk-summary-card__action">
+                            <a href="@(evidenceUrl)" class="govuk-link">
+                                Change<span class="govuk-visually-hidden"> @(evidenceName)</span>
+                            </a>
+                        </li>
+                        <li class="govuk-summary-card__action">
+                            <a href="@(removeEvidenceUrl)" class="govuk-link">
+                                Remove<span class="govuk-visually-hidden"> @(evidenceName)</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="govuk-summary-card__content">
+                    @await Html.PartialAsync("_CustomActionEvidenceSummaryList", evidence)
+                </div>
+            </div>
+        }
+
+        @if (Model.Evidences.Count > 0)
+        {
+            <p class="govuk-body">
+                <a href="@(newEvidenceUrl)" class="govuk-link">Add another piece of evidence</a>
+            </p>
+        }
+
+        <div class="govuk-button-group govuk-!-margin-top-8">
+            @(await Html.GovUkButton(new()
+            {
+                HtmlOrText = new HtmlOrText("Continue"),
+                Href = actionsListUrl,
+            }))
+            @(await Html.GovUkButton(new()
+            {
+                HtmlOrText = new HtmlOrText("Delete custom action"),
+                Href = deleteCustomActionUrl,
+                Classes = ["govuk-button--warning"],
+            }))
+        </div>
+
+        <p class="govuk-body">
+            <a class="govuk-link" href="@(actionsListUrl)">
+                Return to actions to @(Model.ActionsTo)
+            </a>
+        </p>
+    </div>
+</div>

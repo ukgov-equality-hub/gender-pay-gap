@@ -155,18 +155,53 @@ namespace GenderPayGap.Core
         }
     }
 
+    // Flags: a single piece of evidence can be of several types (e.g. a peer-reviewed literature review)
+    [Flags]
     public enum CustomActionEvidenceType
     {
+        None = 0,
         [Display(Name = "A literature review")]
         LiteratureReview = 1,
         [Display(Name = "Peer-reviewed research")]
         PeerReviewedResearch = 2,
         [Display(Name = "An evaluation report")]
-        EvaluationReport = 3,
+        EvaluationReport = 4,
         [Display(Name = "Internal evidence which your employer has published")]
-        InternalEvidence = 4,
+        InternalEvidence = 8,
         [Display(Name = "Other")]
-        Other = 5
+        Other = 16
+    }
+
+    public static class CustomActionEvidenceTypeExtensions
+    {
+        public static readonly List<CustomActionEvidenceType> AllIndividualTypes =
+        [
+            CustomActionEvidenceType.LiteratureReview,
+            CustomActionEvidenceType.PeerReviewedResearch,
+            CustomActionEvidenceType.EvaluationReport,
+            CustomActionEvidenceType.InternalEvidence,
+            CustomActionEvidenceType.Other,
+        ];
+
+        public static string GetDisplayName(this CustomActionEvidenceType evidenceType)
+        {
+            DisplayAttribute displayAttribute = evidenceType.GetType()
+                .GetMember(evidenceType.ToString())
+                .FirstOrDefault()
+                ?.GetCustomAttribute<DisplayAttribute>();
+
+            return displayAttribute?.Name;
+        }
+
+        public static List<CustomActionEvidenceType> ToList(this CustomActionEvidenceType flags)
+        {
+            return AllIndividualTypes.Where(type => flags.HasFlag(type)).ToList();
+        }
+
+        public static CustomActionEvidenceType ToFlags(this IEnumerable<CustomActionEvidenceType> types)
+        {
+            return (types ?? []).Aggregate(CustomActionEvidenceType.None, (flags, type) => flags | type);
+        }
     }
 
 
