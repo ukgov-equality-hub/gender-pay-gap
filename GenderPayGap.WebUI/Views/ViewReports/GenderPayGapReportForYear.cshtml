@@ -544,14 +544,20 @@
                     @(Model.Organisation.GetLatestAddress()?.GetAddressString())
                 </dd>
             </div>
-            <div class="govuk-summary-list__row">
-                <dt class="govuk-summary-list__key">
-                    Sector
-                </dt>
-                <dd class="govuk-summary-list__value">
-                    @(Model.Organisation.GetSicSectorsString())
-                </dd>
-            </div>
+            @{
+                Sectors? sector = Model.Organisation.GetSectorForYearOrLatest(Model.ReportingYear);
+            }
+            @if (sector.HasValue)
+            {
+                <div class="govuk-summary-list__row">
+                    <dt class="govuk-summary-list__key">
+                        Sector
+                    </dt>
+                    <dd class="govuk-summary-list__value">
+                        @(SectorHelper.SectorDefinitions[sector.Value].Name)
+                    </dd>
+                </div>
+            }
             <div class="govuk-summary-list__row">
                 <dt class="govuk-summary-list__key">
                     Snapshot date

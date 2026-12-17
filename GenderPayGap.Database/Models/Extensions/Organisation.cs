@@ -154,6 +154,35 @@ namespace GenderPayGap.Database
             return GetScopeForYear(accountingStartDate.Year);
         }
 
+        /// <summary>
+        ///     Returns the organisation's Sector (declared or presumed) for the given reporting year.
+        ///     If there isn't one for that year (e.g. there's no Sector, or they skipped the question),
+        ///     falls back to the Sector for the latest reporting year that has one.
+        ///     Pass null to just get the latest Sector.
+        ///     Returns null if the organisation has no Sector for any year (or skipped the question every year).
+        /// </summary>
+        public Sectors? GetSectorForYearOrLatest(int? reportingYear = null)
+        {
+            if (reportingYear.HasValue)
+            {
+                OrganisationScope scopeForYear = GetScopeForYear(reportingYear.Value);
+                if (scopeForYear != null
+                    && scopeForYear.SectorStatus != SectorStatuses.Skipped
+                    && scopeForYear.Sector != null)
+                {
+                    return scopeForYear.Sector;
+                }
+            }
+
+            return OrganisationScopes
+                .Where(s => s.Status == ScopeRowStatuses.Active
+                            && s.SectorStatus != SectorStatuses.Skipped
+                            && s.Sector != null)
+                .OrderByDescending(s => s.ReportingYear)
+                .FirstOrDefault()
+                ?.Sector;
+        }
+
         public void SetScopeForYear(int reportingYear, ScopeStatuses newScope, string statusDetails, string reasonForChange = null, bool? haveReadGuidance = null)
         {
             OrganisationScope newOrganisationScope = CreateNewScopeForYear(reportingYear);
