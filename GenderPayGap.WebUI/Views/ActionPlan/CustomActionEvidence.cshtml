@@ -1,0 +1,175 @@
+@using GenderPayGap.Core
+@using GenderPayGap.Core.Helpers
+@using GovUkDesignSystemDotNet
+@using GenderPayGap.WebUI.Controllers.ActionPlans
+@model GenderPayGap.WebUI.Models.ActionPlans.CustomActionEvidenceViewModel
+
+@{
+    string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
+    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
+    
+    string actionsListUrl = Model.ActionTag == ActionTag.GenderPayGap
+        ? Url.Action("ActionPlanSelectActionsGenderPayGapGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear}, null, null, ActionPlanController.CustomActionsSectionAnchor)
+        : Url.Action("ActionPlanSelectActionsMenopauseGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear}, null, null, ActionPlanController.CustomActionsSectionAnchor);
+
+    long customActionId = Model.CustomAction.CustomActionId;
+    string formPostUrl = Model.Evidence == null
+        ? Url.Action("CustomActionNewEvidencePost", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId})
+        : Url.Action("CustomActionEvidencePost", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId, evidenceId = Model.Evidence.CustomActionEvidenceId});
+
+    ViewBag.Title = $"Step 3: Evidence {Model.EvidenceNumber} - Custom action to {Model.ActionsTo} - Action plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
+}
+
+@section BeforeMain {
+    @await Html.PartialAsync("_CustomActionBreadcrumbs", Model)
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+        @(await Html.GovUkErrorSummaryIfNeeded())
+
+        <span class="govuk-caption-l">
+            Custom action to @(Model.ActionsTo)
+        </span>
+        <h1 class="govuk-heading-l">
+            Step 3 of 3
+            @if (Model.CustomAction.CustomActionEvidences.Count > 1)
+            {
+                <br/>
+                <span class="govuk-!-font-size-27">Evidence @(Model.EvidenceNumber)</span>
+            }
+        </h1>
+        <p class="govuk-body govuk-!-margin-bottom-8">
+            The information you write here will not be published as part of your action plan on the gender pay gap service.
+        </p>
+
+        <form method="post" action="@(formPostUrl)">
+            @Html.AntiForgeryToken()
+
+            @(await Html.GovUkCheckboxesFor(
+                m => m.EvidenceTypes,
+                new()
+                {
+                    Fieldset = new()
+                    {
+                        Legend = new()
+                        {
+                            HtmlOrText = new("What kind of evidence are you using to support your custom action?"),
+                            Classes = ["govuk-fieldset__legend--m"]
+                        }
+                    },
+                    Hint = new()
+                    {
+                        HtmlOrText = new("Select all that apply")
+                    }
+                },
+                checkboxItemViewModels: new()
+                {
+                    {CustomActionEvidenceType.LiteratureReview, new() {Label = new() {HtmlOrText = new("a literature review")}}},
+                    {CustomActionEvidenceType.PeerReviewedResearch, new() {Label = new() {HtmlOrText = new("peer-reviewed research")}}},
+                    {CustomActionEvidenceType.EvaluationReport, new() {Label = new() {HtmlOrText = new("an evaluation report")}}},
+                    {CustomActionEvidenceType.InternalEvidence, new() {Label = new() {HtmlOrText = new("internal evidence which your employer has published")}}},
+                    {
+                        CustomActionEvidenceType.Other,
+                        new()
+                        {
+                            Label = new() {HtmlOrText = new("Other")},
+                            Exclusive = true,
+                            Conditional = new(
+                                @<text>
+                                     @(await Html.GovUkTextInputFor(
+                                         m => m.EvidenceTypeOther,
+                                         new()
+                                         {
+                                             Label = new()
+                                             {
+                                                 HtmlOrText = new("What kind of evidence is it?")
+                                             }
+                                         }
+                                     ))
+                                 </text>)
+                        }
+                    },
+                },
+                dividersBefore: new()
+                {
+                    {CustomActionEvidenceType.Other, "or"}
+                },
+                overrideEnumValues: CustomActionEvidenceTypeExtensions.AllIndividualTypes
+            ))
+
+            <hr class="govuk-section-break govuk-section-break--l">
+
+            @(await Html.GovUkTextInputFor(
+                m => m.LinkToEvidence,
+                new()
+                {
+                    Label = new()
+                    {
+                        HtmlOrText = new("Add a link to evidence that supports this action"),
+                        Classes = ["govuk-label--m"]
+                    },
+                    Hint = new()
+                    {
+                        HtmlOrText = new("Add a website link to the evidence, starting with http:// or https://. You cannot upload files.")
+                    }
+                }
+            ))
+
+            <hr class="govuk-section-break govuk-section-break--m">
+
+            @(await Html.GovUkTextInputFor(
+                m => m.DescriptionOfResource,
+                new()
+                {
+                    Label = new()
+                    {
+                        HtmlOrText = new("Please describe the resource you're linking to"),
+                        Classes = ["govuk-label--m"]
+                    },
+                    Hint = new()
+                    {
+                        HtmlOrText = new("For example, external research or an internal report. Include the name of the study, its authors and the date it was published.")
+                    }
+                }
+            ))
+
+            <hr class="govuk-section-break govuk-section-break--l">
+
+            <div class="govuk-button-group">
+                @(await Html.GovUkButton(new()
+                {
+                    HtmlOrText = new HtmlOrText("Save and continue"),
+                    Name = "nextStep",
+                    Value = "continue",
+                }))
+                @(await Html.GovUkButton(new()
+                {
+                    HtmlOrText = new HtmlOrText("Save and add another piece of evidence"),
+                    Name = "nextStep",
+                    Value = "add-another",
+                    Classes = ["govuk-button--secondary"]
+                }))
+            </div>
+        </form>
+
+        @if (Model.Evidence != null)
+        {
+            <p class="govuk-body">
+                @(await Html.GovUkButton(new()
+                {
+                    HtmlOrText = new HtmlOrText("Remove this piece of evidence"),
+                    Href = Url.Action("CustomActionRemoveEvidenceGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId, evidenceId = Model.Evidence.CustomActionEvidenceId}),
+                    Classes = ["govuk-button--secondary"],
+                }))
+            </p>
+        }
+
+        <p class="govuk-body">
+            <a class="govuk-link" href="@(actionsListUrl)">
+                Cancel and return to actions to @(Model.ActionsTo)
+            </a>
+        </p>
+    </div>
+</div>

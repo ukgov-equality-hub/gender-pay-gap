@@ -1,10 +1,11 @@
 @using GenderPayGap.Core.Helpers
 @using GovUkDesignSystemDotNet
+@using GenderPayGap.WebUI.Controllers.ActionPlans
 @model GenderPayGap.WebUI.Models.ActionPlans.CustomActionIntroViewModel
 
 @{
     string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
-    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriod(Model.ReportingYear);
+    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
 
     string actionsTo;
     switch (Model.ActionTag)
@@ -19,35 +20,15 @@
             throw new ArgumentOutOfRangeException();
     }
     
-    ViewBag.Title = $"Create a new action to {actionsTo} - Action Plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
+    string actionsListUrl = Model.ActionTag == ActionTag.GenderPayGap
+        ? Url.Action("ActionPlanSelectActionsGenderPayGapGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear}, null, null, ActionPlanController.CustomActionsSectionAnchor)
+        : Url.Action("ActionPlanSelectActionsMenopauseGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear}, null, null, ActionPlanController.CustomActionsSectionAnchor);
+
+    ViewBag.Title = $"Create a custom action to {actionsTo} - Action plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
 }
 
 @section BeforeMain {
-    @await Html.GovUkBreadcrumbs(new()
-    {
-        Crumbs =
-        [
-            new()
-            {
-                HtmlOrText = new("Manage Employers"),
-                Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
-            },
-            new()
-            {
-                HtmlOrText = new(Model.Organisation.OrganisationName),
-                Href = Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})
-            },
-            new()
-            {
-                HtmlOrText = new($"Action plan {formattedReportingYears}"),
-                Href = Url.Action("ActionPlanTaskListGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})
-            },
-            new()
-            {
-                HtmlOrText = new($"Create a custom action"),
-            }
-        ]
-    })
+    @await Html.PartialAsync("_CustomActionBreadcrumbs", Model)
 }
 
 <div class="govuk-grid-row">
@@ -98,13 +79,13 @@
             @(await Html.GovUkButton(new()
             {
                 HtmlOrText = new HtmlOrText("Continue"),
-                Href = "#",
+                Href = Url.Action("CustomActionNewTitleAndStatusGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, actionTag = Model.ActionTag}),
                 Classes = ["govuk-!-margin-bottom-0", "govuk-!-margin-top-4"]
             }))
         </p>
         <p class="govuk-body">
-            <a class="govuk-link" href="@Url.Action("ActionPlanTaskListGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})">
-                Cancel and return to your action plan for reporting year @(formattedReportingYears)
+            <a class="govuk-link" href="@(actionsListUrl)">
+                Cancel and return to actions to @(actionsTo)
             </a>
         </p>
         

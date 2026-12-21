@@ -1,0 +1,41 @@
+@using GenderPayGap.Core.Helpers
+@using GovUkDesignSystemDotNet
+@model GenderPayGap.WebUI.Models.ActionPlans.CustomActionPageViewModel
+
+@{
+    string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
+    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
+}
+
+@await Html.GovUkBreadcrumbs(new()
+{
+    Crumbs =
+    [
+        new()
+        {
+            HtmlOrText = new("Manage Employers"),
+            Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
+        },
+        new()
+        {
+            HtmlOrText = new(Model.Organisation.OrganisationName),
+            Href = Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId})
+        },
+        new()
+        {
+            HtmlOrText = new($"Action plan {formattedReportingYears}"),
+            Href = Url.Action("ActionPlanTaskListGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})
+        },
+        new()
+        {
+            HtmlOrText = new($"Select actions to {Model.ActionsTo}"),
+            Href = Model.ActionTag == ActionTag.GenderPayGap
+                ? Url.Action("ActionPlanSelectActionsGenderPayGapGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})
+                : Url.Action("ActionPlanSelectActionsMenopauseGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear})
+        },
+        new()
+        {
+            HtmlOrText = new(!string.IsNullOrWhiteSpace(Model.CustomAction?.Title) ? Model.CustomAction.Title : "Custom action")
+        }
+    ]
+})

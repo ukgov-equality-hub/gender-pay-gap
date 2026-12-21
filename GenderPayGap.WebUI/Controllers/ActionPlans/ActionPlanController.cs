@@ -265,14 +265,13 @@ public class ActionPlanController: Controller
                actionInActionPlan?.SupportingText != viewModel.SupportingText;
     }
 
-    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action-intro")]
+    #region Custom actions
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/intro")]
     public IActionResult CustomActionIntroGet(string encryptedOrganisationId, int reportingYear, [FromQuery] ActionTag? actionTag)
     {
-        long organisationId = ControllerHelper.DecryptOrganisationIdOrThrow404(encryptedOrganisationId);
-        ControllerHelper.ThrowIfUserAccountRetiredOrEmailNotVerified(User, dataRepository);
-        ControllerHelper.ThrowIfUserDoesNotHavePermissionsForGivenOrganisation(User, dataRepository, organisationId);
-        ControllerHelper.ThrowIfReportingYearIsOutsideOfRange(reportingYear, organisationId, dataRepository);
-        
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+
         if (actionTag == null)
         {
             throw new PageNotFoundException();
@@ -280,13 +279,461 @@ public class ActionPlanController: Controller
 
         var viewModel = new CustomActionIntroViewModel
         {
-            Organisation = dataRepository.Get<Organisation>(organisationId),
+            Organisation = organisation,
             ReportingYear = reportingYear,
             ActionTag = actionTag.Value,
         };
 
         return View("CustomActionIntro", viewModel);
     }
+
+    // Step 1 - Title and status
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/new/title-and-status")]
+    public IActionResult CustomActionNewTitleAndStatusGet(string encryptedOrganisationId, int reportingYear, [FromQuery] ActionTag? actionTag)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+
+        if (actionTag == null)
+        {
+            throw new PageNotFoundException();
+        }
+
+        var viewModel = new CustomActionTitleAndStatusViewModel();
+        PopulateCustomActionPageViewModel(viewModel, organisation, reportingYear, actionTag.Value, null, false);
+
+        return View("CustomActionTitleAndStatus", viewModel);
+    }
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/title-and-status")]
+    public IActionResult CustomActionTitleAndStatusGet(string encryptedOrganisationId, int reportingYear, long customActionId, [FromQuery] bool returnToReview = false)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+
+        var viewModel = new CustomActionTitleAndStatusViewModel
+        {
+            Title = customAction.Title,
+            Status = customAction.NewStatus,
+        };
+        PopulateCustomActionPageViewModel(viewModel, organisation, reportingYear, customAction.Tag, customAction, returnToReview);
+
+        return View("CustomActionTitleAndStatus", viewModel);
+    }
+
+    [ValidateAntiForgeryToken]
+    [HttpPost("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/new/title-and-status")]
+    public IActionResult CustomActionNewTitleAndStatusPost(string encryptedOrganisationId, int reportingYear, [FromQuery] ActionTag? actionTag, CustomActionTitleAndStatusViewModel viewModel)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+
+        if (actionTag == null)
+        {
+            throw new PageNotFoundException();
+        }
+
+        ValidateCustomActionStatus(viewModel);
+        if (!ModelState.IsValid)
+        {
+            PopulateCustomActionPageViewModel(viewModel, organisation, reportingYear, actionTag.Value, null, false);
+            return View("CustomActionTitleAndStatus", viewModel);
+        }
+
+        ActionPlan draftActionPlan = GetOrCreateDraftActionPlan(organisation, reportingYear, ActionPlanType.Original);
+        CustomAction customAction = new CustomAction
+        {
+            ActionPlan = draftActionPlan,
+            Tag = actionTag.Value,
+            Title = viewModel.Title,
+            NewStatus = viewModel.Status.Value,
+        };
+        draftActionPlan.CustomActions.Add(customAction);
+        dataRepository.Insert(customAction);
+        dataRepository.SaveChanges();
+
+        return RedirectToAction("CustomActionDescriptionGet", new {encryptedOrganisationId, reportingYear, customActionId = customAction.CustomActionId});
+    }
+
+    [ValidateAntiForgeryToken]
+    [HttpPost("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/title-and-status")]
+    public IActionResult CustomActionTitleAndStatusPost(string encryptedOrganisationId, int reportingYear, long customActionId, CustomActionTitleAndStatusViewModel viewModel, [FromQuery] bool returnToReview = false)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+
+        ValidateCustomActionStatus(viewModel);
+        if (!ModelState.IsValid)
+        {
+            PopulateCustomActionPageViewModel(viewModel, organisation, reportingYear, customAction.Tag, customAction, returnToReview);
+            return View("CustomActionTitleAndStatus", viewModel);
+        }
+
+        CustomAction draftCustomAction = customAction;
+        if (customAction.Title != viewModel.Title || customAction.NewStatus != viewModel.Status)
+        {
+            draftCustomAction = GetOrCreateDraftCustomAction(organisation, reportingYear, customAction);
+            draftCustomAction.Title = viewModel.Title;
+            draftCustomAction.NewStatus = viewModel.Status.Value;
+            dataRepository.SaveChanges();
+        }
+
+        return returnToReview
+            ? RedirectToAction("CustomActionReviewGet", new {encryptedOrganisationId, reportingYear, customActionId = draftCustomAction.CustomActionId})
+            : RedirectToAction("CustomActionDescriptionGet", new {encryptedOrganisationId, reportingYear, customActionId = draftCustomAction.CustomActionId});
+    }
+
+    // Custom actions can't be "Do not add to plan" - to remove one, the user deletes it from the review page
+    private void ValidateCustomActionStatus(CustomActionTitleAndStatusViewModel viewModel)
+    {
+        if (viewModel.Status == ActionStatus.DoNotAddToPlan)
+        {
+            ModelState.AddModelError(nameof(viewModel.Status), "Choose a status for this action");
+        }
+    }
+
+    // Step 2 - Description and supporting text
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/description")]
+    public IActionResult CustomActionDescriptionGet(string encryptedOrganisationId, int reportingYear, long customActionId, [FromQuery] bool returnToReview = false)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+
+        var viewModel = new CustomActionDescriptionViewModel
+        {
+            Description = customAction.Description,
+            SupportingText = customAction.SupportingText,
+        };
+        PopulateCustomActionPageViewModel(viewModel, organisation, reportingYear, customAction.Tag, customAction, returnToReview);
+
+        return View("CustomActionDescription", viewModel);
+    }
+
+    [ValidateAntiForgeryToken]
+    [HttpPost("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/description")]
+    public IActionResult CustomActionDescriptionPost(string encryptedOrganisationId, int reportingYear, long customActionId, CustomActionDescriptionViewModel viewModel, [FromQuery] bool returnToReview = false)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+
+        if (!ModelState.IsValid)
+        {
+            PopulateCustomActionPageViewModel(viewModel, organisation, reportingYear, customAction.Tag, customAction, returnToReview);
+            return View("CustomActionDescription", viewModel);
+        }
+
+        CustomAction draftCustomAction = customAction;
+        if (customAction.Description != viewModel.Description || customAction.SupportingText != viewModel.SupportingText)
+        {
+            draftCustomAction = GetOrCreateDraftCustomAction(organisation, reportingYear, customAction);
+            draftCustomAction.Description = viewModel.Description;
+            draftCustomAction.SupportingText = viewModel.SupportingText;
+            dataRepository.SaveChanges();
+        }
+
+        if (returnToReview)
+        {
+            return RedirectToAction("CustomActionReviewGet", new {encryptedOrganisationId, reportingYear, customActionId = draftCustomAction.CustomActionId});
+        }
+
+        CustomActionEvidence firstEvidence = draftCustomAction.CustomActionEvidences.OrderBy(e => e.CustomActionEvidenceId).FirstOrDefault();
+        return firstEvidence != null
+            ? RedirectToAction("CustomActionEvidenceGet", new {encryptedOrganisationId, reportingYear, customActionId = draftCustomAction.CustomActionId, evidenceId = firstEvidence.CustomActionEvidenceId})
+            : RedirectToAction("CustomActionNewEvidenceGet", new {encryptedOrganisationId, reportingYear, customActionId = draftCustomAction.CustomActionId});
+    }
+
+    // Step 3 - Evidence (one page per piece of evidence)
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/evidence/new")]
+    public IActionResult CustomActionNewEvidenceGet(string encryptedOrganisationId, int reportingYear, long customActionId)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+
+        var viewModel = new CustomActionEvidenceViewModel();
+        PopulateCustomActionEvidenceViewModel(viewModel, organisation, reportingYear, customAction, null);
+
+        return View("CustomActionEvidence", viewModel);
+    }
+
+    [ValidateAntiForgeryToken]
+    [HttpPost("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/evidence/new")]
+    public IActionResult CustomActionNewEvidencePost(string encryptedOrganisationId, int reportingYear, long customActionId, CustomActionEvidenceViewModel viewModel, [FromForm] string nextStep)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+
+        ValidateAndTidyEvidence(viewModel);
+        if (!ModelState.IsValid)
+        {
+            PopulateCustomActionEvidenceViewModel(viewModel, organisation, reportingYear, customAction, null);
+            return View("CustomActionEvidence", viewModel);
+        }
+
+        CustomAction draftCustomAction = customAction;
+        if (!viewModel.IsEmpty)
+        {
+            draftCustomAction = GetOrCreateDraftCustomAction(organisation, reportingYear, customAction);
+            CustomActionEvidence evidence = new CustomActionEvidence
+            {
+                CustomAction = draftCustomAction,
+            };
+            CopyEvidenceViewModelToEvidence(viewModel, evidence);
+            draftCustomAction.CustomActionEvidences.Add(evidence);
+            dataRepository.Insert(evidence);
+            dataRepository.SaveChanges();
+        }
+
+        return RedirectAfterSavingEvidence(encryptedOrganisationId, reportingYear, draftCustomAction, nextStep);
+    }
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/evidence/{evidenceId:long}")]
+    public IActionResult CustomActionEvidenceGet(string encryptedOrganisationId, int reportingYear, long customActionId, long evidenceId)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+        CustomActionEvidence evidence = GetCustomActionEvidenceOrThrow404(customAction, evidenceId);
+
+        var viewModel = new CustomActionEvidenceViewModel
+        {
+            EvidenceTypes = evidence.EvidenceType.ToList(),
+            EvidenceTypeOther = evidence.EvidenceTypeOther,
+            LinkToEvidence = evidence.LinkToEvidence,
+            DescriptionOfResource = evidence.DescriptionOfResource,
+        };
+        PopulateCustomActionEvidenceViewModel(viewModel, organisation, reportingYear, customAction, evidence);
+
+        return View("CustomActionEvidence", viewModel);
+    }
+
+    [ValidateAntiForgeryToken]
+    [HttpPost("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/evidence/{evidenceId:long}")]
+    public IActionResult CustomActionEvidencePost(string encryptedOrganisationId, int reportingYear, long customActionId, long evidenceId, CustomActionEvidenceViewModel viewModel, [FromForm] string nextStep)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+        CustomActionEvidence evidence = GetCustomActionEvidenceOrThrow404(customAction, evidenceId);
+
+        ValidateAndTidyEvidence(viewModel);
+        if (!ModelState.IsValid)
+        {
+            PopulateCustomActionEvidenceViewModel(viewModel, organisation, reportingYear, customAction, evidence);
+            return View("CustomActionEvidence", viewModel);
+        }
+
+        CustomAction draftCustomAction = customAction;
+        if (UserHasMadeChangesToEvidence(evidence, viewModel))
+        {
+            CustomActionEvidence draftEvidence = GetOrCreateDraftCustomActionEvidence(organisation, reportingYear, evidence);
+            CopyEvidenceViewModelToEvidence(viewModel, draftEvidence);
+            dataRepository.SaveChanges();
+            draftCustomAction = draftEvidence.CustomAction;
+        }
+
+        return RedirectAfterSavingEvidence(encryptedOrganisationId, reportingYear, draftCustomAction, nextStep);
+    }
+
+    private static void PopulateCustomActionEvidenceViewModel(CustomActionEvidenceViewModel viewModel, Organisation organisation, int reportingYear, CustomAction customAction, CustomActionEvidence evidence)
+    {
+        PopulateCustomActionPageViewModel(viewModel, organisation, reportingYear, customAction.Tag, customAction, false);
+        viewModel.Evidence = evidence;
+
+        viewModel.EvidenceNumber = evidence != null
+            ? GetEvidenceNumber(customAction, evidence)
+            : customAction.CustomActionEvidences.Count + 1;
+    }
+
+    // "Evidence 1", "Evidence 2" etc. - numbered in the order they were added
+    private static int GetEvidenceNumber(CustomAction customAction, CustomActionEvidence evidence)
+    {
+        return customAction.CustomActionEvidences.OrderBy(e => e.CustomActionEvidenceId).ToList().IndexOf(evidence) + 1;
+    }
+
+    private void ValidateAndTidyEvidence(CustomActionEvidenceViewModel viewModel)
+    {
+        viewModel.EvidenceTypes ??= [];
+
+        // The "Other" text box is only shown when "Other" is ticked
+        if (!viewModel.EvidenceTypes.Contains(CustomActionEvidenceType.Other))
+        {
+            viewModel.EvidenceTypeOther = null;
+            ModelState.Remove(nameof(viewModel.EvidenceTypeOther));
+        }
+
+        if (!string.IsNullOrWhiteSpace(viewModel.LinkToEvidence) &&
+            !UriSanitiser.IsValidHttpOrHttpsLink(viewModel.LinkToEvidence))
+        {
+            ModelState.AddModelError(nameof(viewModel.LinkToEvidence), "Enter a valid web address, starting with http:// or https://");
+        }
+    }
+
+    private static void CopyEvidenceViewModelToEvidence(CustomActionEvidenceViewModel viewModel, CustomActionEvidence evidence)
+    {
+        evidence.EvidenceType = viewModel.EvidenceTypes.ToFlags();
+        evidence.EvidenceTypeOther = viewModel.EvidenceTypeOther;
+        evidence.LinkToEvidence = viewModel.LinkToEvidence;
+        evidence.DescriptionOfResource = viewModel.DescriptionOfResource;
+    }
+
+    private static bool UserHasMadeChangesToEvidence(CustomActionEvidence evidence, CustomActionEvidenceViewModel viewModel)
+    {
+        return evidence.EvidenceType != viewModel.EvidenceTypes.ToFlags() ||
+               evidence.EvidenceTypeOther != viewModel.EvidenceTypeOther ||
+               evidence.LinkToEvidence != viewModel.LinkToEvidence ||
+               evidence.DescriptionOfResource != viewModel.DescriptionOfResource;
+    }
+
+    private IActionResult RedirectAfterSavingEvidence(string encryptedOrganisationId, int reportingYear, CustomAction customAction, string nextStep)
+    {
+        return nextStep == "add-another"
+            ? RedirectToAction("CustomActionNewEvidenceGet", new {encryptedOrganisationId, reportingYear, customActionId = customAction.CustomActionId})
+            : RedirectToAction("CustomActionReviewGet", new {encryptedOrganisationId, reportingYear, customActionId = customAction.CustomActionId});
+    }
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/evidence/{evidenceId:long}/remove")]
+    public IActionResult CustomActionRemoveEvidenceGet(string encryptedOrganisationId, int reportingYear, long customActionId, long evidenceId)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+        CustomActionEvidence evidence = GetCustomActionEvidenceOrThrow404(customAction, evidenceId);
+
+        var viewModel = new CustomActionRemoveEvidenceViewModel
+        {
+            Evidence = evidence,
+            EvidenceNumber = GetEvidenceNumber(customAction, evidence),
+        };
+        PopulateCustomActionPageViewModel(viewModel, organisation, reportingYear, customAction.Tag, customAction, false);
+
+        return View("CustomActionRemoveEvidence", viewModel);
+    }
+
+    [ValidateAntiForgeryToken]
+    [HttpPost("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/evidence/{evidenceId:long}/remove")]
+    public IActionResult CustomActionRemoveEvidencePost(string encryptedOrganisationId, int reportingYear, long customActionId, long evidenceId)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+        CustomActionEvidence evidence = GetCustomActionEvidenceOrThrow404(customAction, evidenceId);
+
+        CustomActionEvidence draftEvidence = GetOrCreateDraftCustomActionEvidence(organisation, reportingYear, evidence);
+        CustomAction draftCustomAction = draftEvidence.CustomAction;
+        draftCustomAction.CustomActionEvidences.Remove(draftEvidence);
+        dataRepository.Delete(draftEvidence);
+        dataRepository.SaveChanges();
+
+        return RedirectToAction("CustomActionReviewGet", new {encryptedOrganisationId, reportingYear, customActionId = draftCustomAction.CustomActionId});
+    }
+
+    private static CustomActionEvidence GetCustomActionEvidenceOrThrow404(CustomAction customAction, long evidenceId)
+    {
+        return customAction.CustomActionEvidences.FirstOrDefault(e => e.CustomActionEvidenceId == evidenceId)
+               ?? throw new PageNotFoundException();
+    }
+
+    private CustomActionEvidence GetOrCreateDraftCustomActionEvidence(Organisation organisation, int reportingYear, CustomActionEvidence evidence)
+    {
+        GetOrCreateDraftActionPlanWithCloneMap(organisation, reportingYear, ActionPlanType.Original, out DraftActionPlanCloneMap cloneMap);
+        return cloneMap.CustomActionEvidences.GetValueOrDefault(evidence, evidence);
+    }
+
+    // Review
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/review")]
+    public IActionResult CustomActionReviewGet(string encryptedOrganisationId, int reportingYear, long customActionId)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+
+        var viewModel = new CustomActionReviewViewModel();
+        PopulateCustomActionPageViewModel(viewModel, organisation, reportingYear, customAction.Tag, customAction, false);
+
+        return View("CustomActionReview", viewModel);
+    }
+
+    // Delete
+
+    [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/delete")]
+    public IActionResult CustomActionDeleteGet(string encryptedOrganisationId, int reportingYear, long customActionId)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+
+        var viewModel = new CustomActionDeleteViewModel();
+        PopulateCustomActionPageViewModel(viewModel, organisation, reportingYear, customAction.Tag, customAction, false);
+
+        return View("CustomActionDelete", viewModel);
+    }
+
+    [ValidateAntiForgeryToken]
+    [HttpPost("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/custom-action/{customActionId:long}/delete")]
+    public IActionResult CustomActionDeletePost(string encryptedOrganisationId, int reportingYear, long customActionId)
+    {
+        Organisation organisation = CheckUserCanEditActionPlanAndGetOrganisation(encryptedOrganisationId, reportingYear);
+        CustomAction customAction = GetCustomActionOrThrow404(organisation, reportingYear, customActionId);
+
+        // If the plan is Submitted, this deletes the copy in the new Draft plan (the Submitted plan is left as it is)
+        // The custom action's evidence is deleted with it (cascade delete)
+        CustomAction draftCustomAction = GetOrCreateDraftCustomAction(organisation, reportingYear, customAction);
+        draftCustomAction.ActionPlan.CustomActions.Remove(draftCustomAction);
+        dataRepository.Delete(draftCustomAction);
+        dataRepository.SaveChanges();
+
+        return RedirectToActionsList(encryptedOrganisationId, reportingYear, customAction.Tag);
+    }
+
+    // The id of the "Custom actions" heading on the "Select actions" pages
+    public const string CustomActionsSectionAnchor = "custom-actions";
+
+    private IActionResult RedirectToActionsList(string encryptedOrganisationId, int reportingYear, ActionTag actionTag)
+    {
+        return actionTag == ActionTag.GenderPayGap
+            ? RedirectToAction("ActionPlanSelectActionsGenderPayGapGet", "ActionPlan", new {encryptedOrganisationId, reportingYear}, CustomActionsSectionAnchor)
+            : RedirectToAction("ActionPlanSelectActionsMenopauseGet", "ActionPlan", new {encryptedOrganisationId, reportingYear}, CustomActionsSectionAnchor);
+    }
+
+    // Custom action helpers (used by all the steps)
+
+    private Organisation CheckUserCanEditActionPlanAndGetOrganisation(string encryptedOrganisationId, int reportingYear)
+    {
+        long organisationId = ControllerHelper.DecryptOrganisationIdOrThrow404(encryptedOrganisationId);
+        ControllerHelper.ThrowIfUserAccountRetiredOrEmailNotVerified(User, dataRepository);
+        ControllerHelper.ThrowIfUserDoesNotHavePermissionsForGivenOrganisation(User, dataRepository, organisationId);
+        ControllerHelper.ThrowIfReportingYearIsOutsideOfRange(reportingYear, organisationId, dataRepository);
+
+        return dataRepository.Get<Organisation>(organisationId);
+    }
+
+    // Only custom actions in the organisation's latest Submitted or Draft action plan can be viewed / edited
+    private static CustomAction GetCustomActionOrThrow404(Organisation organisation, int reportingYear, long customActionId)
+    {
+        ActionPlan actionPlan = organisation.GetLatestSubmittedOrDraftActionPlan(reportingYear);
+        CustomAction customAction = actionPlan?.CustomActions.FirstOrDefault(ca => ca.CustomActionId == customActionId);
+        
+        if (customAction == null)
+        {
+            throw new PageNotFoundException();
+        }
+
+        return customAction;
+    }
+
+    // If the custom action is in a Submitted action plan, this creates a Draft action plan and returns the copy of the custom action in it
+    private CustomAction GetOrCreateDraftCustomAction(Organisation organisation, int reportingYear, CustomAction customAction)
+    {
+        GetOrCreateDraftActionPlanWithCloneMap(organisation, reportingYear, ActionPlanType.Original, out DraftActionPlanCloneMap cloneMap);
+        return cloneMap.CustomActions.GetValueOrDefault(customAction, customAction);
+    }
+
+    private static void PopulateCustomActionPageViewModel(CustomActionPageViewModel viewModel, Organisation organisation, int reportingYear, ActionTag actionTag, CustomAction customAction, bool returnToReview)
+    {
+        viewModel.Organisation = organisation;
+        viewModel.ReportingYear = reportingYear;
+        viewModel.ActionTag = actionTag;
+        viewModel.CustomAction = customAction;
+        viewModel.ReturnToReview = returnToReview;
+    }
+
+    #endregion
     
     [HttpGet("{encryptedOrganisationId}/reporting-year-{reportingYear}/action-plan/supporting-narrative-and-link")]
     public IActionResult ActionPlanSupportingNarrativeAndLinkGet(string encryptedOrganisationId, int reportingYear)
@@ -595,6 +1042,20 @@ public class ActionPlanController: Controller
 
     private ActionPlan GetOrCreateDraftActionPlan(Organisation organisation, int reportingYear, ActionPlanType actionPlanType)
     {
+        return GetOrCreateDraftActionPlanWithCloneMap(organisation, reportingYear, actionPlanType, out _);
+    }
+
+    // Records which draft entity was cloned from which submitted entity,
+    // so that a page editing a submitted custom action can find its copy in the new draft
+    private class DraftActionPlanCloneMap
+    {
+        public Dictionary<CustomAction, CustomAction> CustomActions { get; } = new(ReferenceEqualityComparer.Instance);
+        public Dictionary<CustomActionEvidence, CustomActionEvidence> CustomActionEvidences { get; } = new(ReferenceEqualityComparer.Instance);
+    }
+
+    private ActionPlan GetOrCreateDraftActionPlanWithCloneMap(Organisation organisation, int reportingYear, ActionPlanType actionPlanType, out DraftActionPlanCloneMap cloneMap)
+    {
+        cloneMap = new DraftActionPlanCloneMap();
         ActionPlan submittedOrDraftActionPlan = organisation.GetLatestSubmittedOrDraftActionPlan(reportingYear);
 
         switch (submittedOrDraftActionPlan?.Status)
@@ -649,6 +1110,7 @@ public class ActionPlanController: Controller
                     };
                     newDraftActionPlan.CustomActions.Add(draftCustomAction);
                     dataRepository.Insert(draftCustomAction);
+                    cloneMap.CustomActions[submittedCustomAction] = draftCustomAction;
 
                     foreach (CustomActionEvidence submittedCustomActionEvidence in submittedCustomAction.CustomActionEvidences)
                     {
@@ -662,6 +1124,7 @@ public class ActionPlanController: Controller
                         };
                         draftCustomAction.CustomActionEvidences.Add(draftCustomActionEvidence);
                         dataRepository.Insert(draftCustomActionEvidence);
+                        cloneMap.CustomActionEvidences[submittedCustomActionEvidence] = draftCustomActionEvidence;
                     }
                 }
 

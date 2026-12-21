@@ -1,0 +1,113 @@
+@using GenderPayGap.Core
+@using GenderPayGap.Core.Helpers
+@using GovUkDesignSystemDotNet
+@using GenderPayGap.WebUI.Models.ActionPlans
+@using GenderPayGap.WebUI.Controllers.ActionPlans
+@model GenderPayGap.WebUI.Models.ActionPlans.CustomActionTitleAndStatusViewModel
+
+@{
+    string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
+    string actionsListUrl = Url.Action(Model.ActionTag == ActionTag.GenderPayGap ? "ActionPlanSelectActionsGenderPayGapGet" : "ActionPlanSelectActionsMenopauseGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear}, null, null, ActionPlanController.CustomActionsSectionAnchor);
+    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
+
+    string formPostUrl = Model.CustomAction == null
+        ? Url.Action("CustomActionNewTitleAndStatusPost", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, actionTag = Model.ActionTag})
+        : Url.Action("CustomActionTitleAndStatusPost", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId = Model.CustomAction.CustomActionId, returnToReview = Model.ReturnToReview ? true : (bool?) null});
+
+    ViewBag.Title = $"Step 1: title and status - Custom action to {Model.ActionsTo} - Action plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
+}
+
+@section BeforeMain {
+    @await Html.PartialAsync("_CustomActionBreadcrumbs", Model)
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+        @(await Html.GovUkErrorSummaryIfNeeded())
+
+        <span class="govuk-caption-l">Custom action to @(Model.ActionsTo)</span>
+        <h1 class="govuk-heading-l">
+            Step 1 of 3
+        </h1>
+
+        <form method="post" action="@(formPostUrl)">
+            @Html.AntiForgeryToken()
+
+            @(await Html.GovUkTextInputFor(
+                m => m.Title,
+                new()
+                {
+                    Label = new()
+                    {
+                        HtmlOrText = new("Add a title for the action"),
+                        Classes = ["govuk-label--m"]
+                    },
+                    Hint = new()
+                    {
+                        HtmlOrText = new(
+                            @<text>
+                                 <div class="govuk-hint govuk-!-margin-bottom-2">
+                                     The title will be published on your action plan. It should be:
+                                 </div>
+                                 <ul class="govuk-hint govuk-!-margin-top-2 govuk-!-margin-bottom-3">
+                                     <li>no more than @(CustomActionTitleAndStatusViewModel.TitleMaxLength) characters</li>
+                                     <li>written in ‘sentence case’ – only capitalise the first letter of the first word and any proper nouns (such as names or places)</li>
+                                     <li>in plain English and avoid jargon</li>
+                                 </ul>
+                             </text>)
+                    }
+                }
+            ))
+
+            @(await Html.GovUkRadiosFor(
+                m => m.Status,
+                new()
+                {
+                    Fieldset = new()
+                    {
+                        Legend = new()
+                        {
+                            HtmlOrText = new HtmlOrText("Choose a status for this action"),
+                            Classes = ["govuk-fieldset__legend--m"]
+                        }
+                    },
+                },
+                radioItemViewModels: new()
+                {
+                    {
+                        ActionStatus.NewOrInProgress,
+                        new()
+                        {
+                            Label = new() {HtmlOrText = new("New or in progress")},
+                            Hint = new() {HtmlOrText = new("This means you will be working on something for the first time or building on something you are already doing")}
+                        }
+                    },
+                    {
+                        ActionStatus.Embedded,
+                        new()
+                        {
+                            Label = new() {HtmlOrText = new("Embedded")},
+                            Hint = new() {HtmlOrText = new("This means it is already part of your working practice")}
+                        }
+                    },
+                },
+                overrideEnumValues: [ActionStatus.NewOrInProgress, ActionStatus.Embedded]
+            ))
+
+            <p class="govuk-body">
+                @(await Html.GovUkButton(new()
+                {
+                    HtmlOrText = new HtmlOrText("Save and continue"),
+                    Classes = ["govuk-!-margin-bottom-0", "govuk-!-margin-top-4"],
+                }))
+            </p>
+        </form>
+
+        <p class="govuk-body">
+            <a class="govuk-link" href="@(actionsListUrl)">
+                Cancel and return to actions to @(Model.ActionsTo)
+            </a>
+        </p>
+    </div>
+</div>

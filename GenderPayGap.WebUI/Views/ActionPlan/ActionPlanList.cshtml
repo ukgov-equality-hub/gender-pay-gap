@@ -2,6 +2,7 @@
 @using GenderPayGap.Core.Helpers
 @using GenderPayGap.Database
 @using GovUkDesignSystemDotNet
+@using GenderPayGap.WebUI.Controllers.ActionPlans
 @model GenderPayGap.WebUI.Models.ActionPlans.ActionPlanListViewModel
 
 @{
@@ -142,7 +143,7 @@
             }
         }
         
-        <h2 class="govuk-heading-m govuk-!-margin-top-8">
+        <h2 class="govuk-heading-m govuk-!-margin-top-8" id="@(ActionPlanController.CustomActionsSectionAnchor)">
             Custom actions to @(actionsTo)
         </h2>
         <p class="govuk-body">
@@ -160,9 +161,9 @@
             {
                 <li class="govuk-task-list__item govuk-task-list__item--with-link">
                     <div class="govuk-task-list__name-and-hint">
-                        <a href="#"
+                        <a href="@Url.Action("CustomActionReviewGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId = customAction.CustomActionId})"
                            class="govuk-link govuk-task-list__link">
-                            @(customAction.Title)
+                            @(!string.IsNullOrWhiteSpace(customAction.Title) ? customAction.Title : "Untitled custom action")
                         </a>
                     </div>
                     <div class="govuk-task-list__status">
