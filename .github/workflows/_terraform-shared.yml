@@ -105,6 +105,14 @@ jobs:
         run: |
           aws s3 cp "s3://${{ env.TERRAFORM_STATE_BUCKET }}/${{ inputs.TERRAFORM_STATE_FILE }}" ./current_tf_state.json
 
+      - name: 'Build and push the backups container image'
+        run: |
+          ECR_REPOSITORY_URL=$(jq -r '.outputs.backups_ecr_repository_url.value' current_tf_state.json)
+          ECR_REGISTRY="${ECR_REPOSITORY_URL%%/*}"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${ECR_REGISTRY}"
+          docker build ./backups --pull --tag "${ECR_REPOSITORY_URL}:latest" --tag "${ECR_REPOSITORY_URL}:${{ github.sha }}"
+          docker push --all-tags "${ECR_REPOSITORY_URL}"
+
       - id: step_elastic_beanstalk_application_name
         name: 'Find the name of the Elastic Beanstalk application name'
         run: |

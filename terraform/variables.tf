@@ -48,6 +48,16 @@ variable "prevent_email_spoofing" {
   default = false
 }
 
+variable "backups_object_lock_mode" {
+  type = string
+  description = "The S3 Object Lock mode for the backups bucket. COMPLIANCE: nobody can delete a backup until its lock expires. GOVERNANCE: users with special permission can delete backups early."
+
+  validation {
+    condition = contains(["COMPLIANCE", "GOVERNANCE"], var.backups_object_lock_mode)
+    error_message = "backups_object_lock_mode must be COMPLIANCE or GOVERNANCE."
+  }
+}
+
 
 // SECRETS
 // These variables are set in GitHub Actions environment-specific secrets
