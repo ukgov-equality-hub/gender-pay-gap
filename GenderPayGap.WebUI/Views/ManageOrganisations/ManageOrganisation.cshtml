@@ -203,7 +203,10 @@
                                 }
                                 else
                                 {
-                                    <a href="@(Url.Action("ReportingStart", "ReportStarting", new {encryptedOrganisationId, reportingYear = reportingYear}))"
+                                    string gpgReportHref = Model.ShouldCheckReportingYearBeforeCreatingGpgReport(reportingYear)
+                                        ? Url.Action("CheckReportingYearForGpgReportGet", "ReportStarting", new {encryptedOrganisationId, reportingYear = reportingYear})
+                                        : Url.Action("ReportingStart", "ReportStarting", new {encryptedOrganisationId, reportingYear = reportingYear});
+                                    <a href="@(gpgReportHref)"
                                        class="govuk-link"
                                        loadtest-id="create-report-@(reportingYear)">
                                         @(Model.GenderPayGapLinkText(reportingYear))
@@ -245,7 +248,10 @@
                                     }
                                     else
                                     {
-                                        <a href="@(Url.Action("ActionPlanIntroGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = reportingYear}))"
+                                        string actionPlanHref = Model.ShouldCheckReportingYearBeforeCreatingActionPlan(reportingYear)
+                                            ? Url.Action("CheckReportingYearForActionPlanGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = reportingYear})
+                                            : Url.Action("ActionPlanIntroGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = reportingYear});
+                                        <a href="@(actionPlanHref)"
                                            class="govuk-link">
                                             @(Model.ActionPlanLinkText(reportingYear))
                                             <span class="govuk-visually-hidden">

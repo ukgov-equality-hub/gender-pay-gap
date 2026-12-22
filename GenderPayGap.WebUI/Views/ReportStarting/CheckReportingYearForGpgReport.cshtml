@@ -1,0 +1,71 @@
+@using GenderPayGap.Core.Helpers
+@using GovUkDesignSystemDotNet
+@model GenderPayGap.WebUI.Models.CheckReportingYear.CheckReportingYearViewModel
+
+@{
+    string reportingYear = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
+    string previousReportingYear = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.PreviousReportingYear);
+
+    ViewBag.Title = $"Are you reporting for the right year? - Gender pay gap service - GOV.UK";
+}
+
+@section BeforeMain {
+    @await Html.GovUkBreadcrumbs(new()
+    {
+        Crumbs =
+        [
+            new()
+            {
+                HtmlOrText = new("Manage employers"),
+                Href = Url.Action("ManageOrganisationsGet", "ManageOrganisations")
+            },
+            new()
+            {
+                HtmlOrText = new(Model.Organisation.OrganisationName),
+                Href = Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId)})
+            },
+            new()
+            {
+                HtmlOrText = new($"{ReportingYearsHelper.FormatYearAsReportingPeriod(Model.ReportingYear)} reporting year")
+            }
+        ]
+    })
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+        <div class="govuk-panel govuk-panel--interruption">
+            <h1 class="govuk-panel__title">
+                Are you reporting for the right year?
+            </h1>
+            <div class="govuk-panel__body">
+                <p class="govuk-body">
+                    You're about to create a gender pay gap report for <strong>@(reportingYear)</strong>.
+                </p>
+                <p class="govuk-body">
+                    You have not reported for @(previousReportingYear) yet.
+                    <br/>
+                    The deadline was @(ReportingYearsHelper.GetDeadline(Model.Organisation.SectorType, Model.PreviousReportingYear).ToString("d MMMM yyyy")).
+                </p>
+            </div>
+            <div class="govuk-panel__actions">
+                <div class="govuk-button-group">
+                    <a href="@(Model.ReportForPreviousYearUrl)" role="button" draggable="false" class="govuk-button govuk-button--inverse" data-module="govuk-button">
+                        Report for @(previousReportingYear)
+                    </a>
+                    <a href="@(Model.ContinueWithThisYearUrl)" class="govuk-link govuk-link--inverse">
+                        Continue with @(reportingYear)
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <p class="govuk-body govuk-!-margin-top-7">
+            <a class="govuk-link" href="@Url.Action("ManageOrganisationGet", "ManageOrganisations", new {encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId)})">
+                Cancel and return to @(Model.Organisation.OrganisationName)
+            </a>
+        </p>
+
+    </div>
+</div>

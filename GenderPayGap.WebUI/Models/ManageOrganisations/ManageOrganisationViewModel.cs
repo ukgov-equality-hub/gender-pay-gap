@@ -339,6 +339,37 @@ public class ManageOrganisationViewModel
     }
     #endregion
 
+    #region Check reporting year
+    // Employers who report just after the deadline sometimes click on the new reporting year by mistake.
+    // If they are about to start reporting for a year, but haven't reported for the previous year,
+    // we show them an interruption page to check they are reporting for the right year.
+
+    public bool ShouldCheckReportingYearBeforeCreatingGpgReport(int reportingYear)
+    {
+        int previousReportingYear = reportingYear - 1;
+
+        return GpgReportingNotStarted(reportingYear) &&
+               IsReportingYearInRange(previousReportingYear) &&
+               OrganisationIsRequiredToSubmit(previousReportingYear) &&
+               GpgReportingIncomplete(previousReportingYear);
+    }
+
+    public bool ShouldCheckReportingYearBeforeCreatingActionPlan(int reportingYear)
+    {
+        int previousReportingYear = reportingYear - 1;
+
+        return ActionPlanReportingNotStarted(reportingYear) &&
+               IsReportingYearInRange(previousReportingYear) &&
+               OrganisationIsRequiredToSubmit(previousReportingYear) &&
+               ActionPlanReportingIncomplete(previousReportingYear);
+    }
+
+    private bool IsReportingYearInRange(int reportingYear)
+    {
+        return ReportingYearsHelper.GetReportingYears(Organisation.SectorType).Contains(reportingYear);
+    }
+    #endregion
+
     #region Users
     public List<User> GetFullyRegisteredUsersForOrganisationWithCurrentUserFirst()
     {
