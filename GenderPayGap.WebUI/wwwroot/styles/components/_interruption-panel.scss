@@ -1,0 +1,45 @@
+// Interruption panel
+// This is a back-port of the "interruption" variant of the Panel component, which was added in GOV.UK Frontend v6.4.0
+// https://design-system.service.gov.uk/components/panel/
+// We're currently on GOV.UK Frontend v5, so we've copied the styles here.
+// When we upgrade to GOV.UK Frontend v6.4.0 or later, we should delete this file.
+
+.govuk-panel--interruption {
+  color: govuk-colour("white");
+  background: govuk-colour("blue");
+  text-align: left;
+
+  .govuk-panel__title {
+    @include govuk-font-size($size: 36);
+    margin-bottom: govuk-spacing(3);
+  }
+
+  .govuk-body {
+    color: govuk-colour("white");
+  }
+
+  .govuk-panel__body:not(:last-child) {
+    margin-bottom: govuk-spacing(7);
+  }
+
+  .govuk-panel__body > :last-child,
+  .govuk-panel__actions > :last-child {
+    margin-bottom: 0;
+  }
+
+  @include govuk-media-query($from: tablet) {
+    .govuk-panel__actions > .govuk-button-group:last-child {
+      margin-bottom: -1 * govuk-spacing(2);
+    }
+  }
+
+  @include govuk-media-query($media-type: print) {
+    color: inherit;
+    border-color: currentcolor;
+    background: none;
+
+    .govuk-body {
+      color: inherit;
+    }
+  }
+}
