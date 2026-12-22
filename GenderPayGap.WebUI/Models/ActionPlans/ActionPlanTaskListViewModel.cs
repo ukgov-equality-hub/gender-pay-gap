@@ -23,8 +23,7 @@ public class ActionPlanTaskListViewModel
         }
 
         if (ActionPlan != null &&
-            ActionPlan.HasAnyGenderPayGapActions() &&
-            ActionPlan.HasAnyGenderPayGapCustomActions)
+            ActionPlan.HasAnyGenderPayGapActions() && ActionPlan.HasAnyGenderPayGapCustomActions)
         {
             return new TagViewModel
             {
