@@ -7,7 +7,13 @@
 
 @{
     List<ActionInActionPlan> embeddedActions = Model.ActionPlan?.GetCompletedActions() ?? [];
-    bool hasEmbeddedActions = embeddedActions.Any();
+
+    // Custom actions are shown after the standard actions, in the order they were created
+    List<CustomAction> customActions = Model.ActionPlan?.CustomActions.OrderBy(ca => ca.CustomActionId).ToList() ?? [];
+    List<CustomAction> newInProgressCustomActions = customActions.Where(ca => ca.NewStatus == ActionStatus.NewOrInProgress).ToList();
+    List<CustomAction> embeddedCustomActions = customActions.Where(ca => ca.NewStatus == ActionStatus.Embedded).ToList();
+
+    bool hasEmbeddedActions = embeddedActions.Any() || embeddedCustomActions.Any();
     
     int nextSectionNumber = 3;
 
@@ -109,66 +115,9 @@
     </p>
 }
 
-<hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
-<h2 id="planned-actions" class="govuk-heading-m">
-    2. Planned actions
-</h2>
-<p class="govuk-body">
-    @(Model.Organisation.OrganisationName) has committed to  working on these actions in the
-    @(ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear))
-    reporting year:
-</p>
-
+@* One of the standard (government recommended) actions, with the organisation's supporting text *@
 @{
-    List<ActionInActionPlan> newInProgressActions = Model.ActionPlan != null
-        ? Model.ActionPlan.ActionsInActionPlans.Where(a => a.NewStatus == ActionStatus.NewOrInProgress).ToList()
-        : [];
-}
-@foreach (ActionInActionPlan actionInActionPlan in newInProgressActions)
-{
-    <h3 class="govuk-heading-s govuk-!-margin-bottom-2">
-        @(actionInActionPlan.ActionDetails.Name)
-    </h3>
-    <details class="govuk-details">
-        <summary class="govuk-details__summary">
-            <span class="govuk-details__summary-text">
-                About this action
-                <span class="govuk-visually-hidden">(@(actionInActionPlan.ActionDetails.Name))</span>
-            </span>
-        </summary>
-        <div class="govuk-details__text">
-            @(actionInActionPlan.ActionDetails.Summary)
-            <br/>
-            <a href="@(actionInActionPlan.ActionDetails.GuidanceUrl)"
-               target="_blank"
-               class="govuk-link">
-                Read more
-                <span class="govuk-visually-hidden">about the action: @(actionInActionPlan.ActionDetails.Name)</span>
-                (opens in a new window)
-            </a>
-        </div>
-    </details>
-    
-    @if (!string.IsNullOrWhiteSpace(actionInActionPlan.SupportingText))
-    {
-        <p class="govuk-body govuk-!-margin-bottom-2">
-            @(Model.Organisation.OrganisationName) said:
-        </p>
-        <partial name="../ViewReports/UserGeneratedFormattedText" model="@(new UserGeneratedFormattedTextViewModel(actionInActionPlan.SupportingText))" />
-    }
-}
-
-@if (embeddedActions.Any())
-{
-    <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
-    <h2 id="embedded-actions" class="govuk-heading-m">
-        3. Embedded actions
-    </h2>
-    <p class="govuk-body">
-        @(Model.Organisation.OrganisationName) has indicated that the following actions are already an established part of their working practice.
-    </p>
-
-    foreach (ActionInActionPlan actionInActionPlan in embeddedActions)
+    async Task ActionContent(ActionInActionPlan actionInActionPlan)
     {
         <h3 class="govuk-heading-s govuk-!-margin-bottom-2">
             @(actionInActionPlan.ActionDetails.Name)
@@ -192,7 +141,7 @@
                 </a>
             </div>
         </details>
-        
+
         @if (!string.IsNullOrWhiteSpace(actionInActionPlan.SupportingText))
         {
             <p class="govuk-body govuk-!-margin-bottom-2">
@@ -200,6 +149,86 @@
             </p>
             <partial name="../ViewReports/UserGeneratedFormattedText" model="@(new UserGeneratedFormattedTextViewModel(actionInActionPlan.SupportingText))" />
         }
+    }
+}
+
+@* A custom action (designed by the organisation). Its evidence is not published, so it isn't shown here *@
+@{
+    async Task CustomActionContent(CustomAction customAction)
+    {
+        <h3 class="govuk-heading-s govuk-!-margin-bottom-1">
+            @(customAction.Title)
+        </h3>
+
+        @if (!string.IsNullOrWhiteSpace(customAction.Description))
+        {
+            <details class="govuk-details">
+                <summary class="govuk-details__summary">
+                    <span class="govuk-details__summary-text">
+                        About this action
+                        <span class="govuk-visually-hidden">(@(customAction.Title))</span>
+                    </span>
+                </summary>
+                <div class="govuk-details__text">
+                    @foreach (string paragraph in new UserGeneratedFormattedTextViewModel(customAction.Description).GetParagraphs())
+                    {
+                        <p class="govuk-body">@(paragraph)</p>
+                    }
+                </div>
+            </details>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(customAction.SupportingText))
+        {
+            <p class="govuk-body govuk-!-margin-bottom-2">
+                @(Model.Organisation.OrganisationName) said:
+            </p>
+            <partial name="../ViewReports/UserGeneratedFormattedText" model="@(new UserGeneratedFormattedTextViewModel(customAction.SupportingText))" />
+        }
+    }
+}
+
+<hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+<h2 id="planned-actions" class="govuk-heading-m">
+    2. Planned actions
+</h2>
+<p class="govuk-body">
+    @(Model.Organisation.OrganisationName) has committed to  working on these actions in the
+    @(ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear))
+    reporting year:
+</p>
+
+@{
+    List<ActionInActionPlan> newInProgressActions = Model.ActionPlan != null
+        ? Model.ActionPlan.ActionsInActionPlans.Where(a => a.NewStatus == ActionStatus.NewOrInProgress).ToList()
+        : [];
+}
+@foreach (ActionInActionPlan actionInActionPlan in newInProgressActions)
+{
+    await ActionContent(actionInActionPlan);
+}
+@foreach (CustomAction customAction in newInProgressCustomActions)
+{
+    await CustomActionContent(customAction);
+}
+
+@if (hasEmbeddedActions)
+{
+    <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+    <h2 id="embedded-actions" class="govuk-heading-m">
+        3. Embedded actions
+    </h2>
+    <p class="govuk-body">
+        @(Model.Organisation.OrganisationName) has indicated that the following actions are already an established part of their working practice.
+    </p>
+
+    foreach (ActionInActionPlan actionInActionPlan in embeddedActions)
+    {
+        await ActionContent(actionInActionPlan);
+    }
+    foreach (CustomAction customAction in embeddedCustomActions)
+    {
+        await CustomActionContent(customAction);
     }
 }
 
