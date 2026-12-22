@@ -1,0 +1,93 @@
+@using GenderPayGap.Core.Helpers
+@using GovUkDesignSystemDotNet
+@using GenderPayGap.WebUI.Controllers.ActionPlans
+@model GenderPayGap.WebUI.Models.ActionPlans.CustomActionIntroViewModel
+
+@{
+    string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
+    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
+
+    string actionsTo;
+    switch (Model.ActionTag)
+    {
+        case ActionTag.GenderPayGap:
+            actionsTo = "address your gender pay gap";
+            break;
+        case ActionTag.Menopause:
+            actionsTo = "support employees experiencing menopause";
+            break;
+        default:
+            throw new ArgumentOutOfRangeException();
+    }
+    
+    string actionsListUrl = Model.ActionTag == ActionTag.GenderPayGap
+        ? Url.Action("ActionPlanSelectActionsGenderPayGapGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear}, null, null, ActionPlanController.CustomActionsSectionAnchor)
+        : Url.Action("ActionPlanSelectActionsMenopauseGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear}, null, null, ActionPlanController.CustomActionsSectionAnchor);
+
+    ViewBag.Title = $"Create a custom action to {actionsTo} - Action plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
+}
+
+@section BeforeMain {
+    @await Html.PartialAsync("_CustomActionBreadcrumbs", Model)
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-9">
+        
+        <h1 class="govuk-heading-xl">
+            Create a custom action to @(actionsTo)
+        </h1>
+        <p class="govuk-body">
+            Create your own custom action to reduce your gender pay gap and support employees experiencing menopause.
+        </p>
+
+        <h2 class="govuk-heading-m">
+            Before you start
+        </h2>
+        <p class="govuk-body">
+            Make sure you have read our list of
+            <a href="https://www.gov.uk/government/collections/action-plans-list-of-actions"
+               class="govuk-link">
+                18 evidence-informed actions</a>
+            on:
+        </p>
+        <ul class="govuk-list govuk-list--bullet">
+            <li>recruiting, developing and promoting staff</li>
+            <li>building diversity into your organisation</li>
+            <li>increasing transparency</li>
+            <li>supporting employees experiencing menopause</li>
+        </ul>
+        <p class="govuk-body">
+            Make sure you have prepared the content for each custom action. The custom action must:
+        </p>
+        <ul class="govuk-list govuk-list--bullet">
+            <li>address your gender pay gap or support employees experiencing menopause</li>
+            <li>have a title and description of its purpose and goals</li>
+            <li>include supporting text which explains why you chose it and how you will track its progress</li>
+            <li>include evidence of how the action is effective</li>
+        </ul>
+        <div class="govuk-inset-text">
+            Read more about
+            <a href="#"
+               target="_blank"
+               class="govuk-link">
+                preparing custom actions (opens in new tab)
+            </a>.
+        </div>
+        
+        <p class="govuk-body">
+            @(await Html.GovUkButton(new()
+            {
+                HtmlOrText = new HtmlOrText("Continue"),
+                Href = Url.Action("CustomActionNewTitleAndStatusGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, actionTag = Model.ActionTag}),
+                Classes = ["govuk-!-margin-bottom-0", "govuk-!-margin-top-4"]
+            }))
+        </p>
+        <p class="govuk-body">
+            <a class="govuk-link" href="@(actionsListUrl)">
+                Cancel and return to actions to @(actionsTo)
+            </a>
+        </p>
+        
+    </div>
+</div>

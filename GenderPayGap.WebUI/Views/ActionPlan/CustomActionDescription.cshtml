@@ -1,0 +1,147 @@
+@using GenderPayGap.Core.Helpers
+@using GovUkDesignSystemDotNet
+@using GenderPayGap.WebUI.Models.ActionPlans
+@using GenderPayGap.Core
+@using GenderPayGap.WebUI.Controllers.ActionPlans
+@model GenderPayGap.WebUI.Models.ActionPlans.CustomActionDescriptionViewModel
+
+@{
+    string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
+    string actionsListUrl = Url.Action(Model.ActionTag == ActionTag.GenderPayGap ? "ActionPlanSelectActionsGenderPayGapGet" : "ActionPlanSelectActionsMenopauseGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear}, null, null, ActionPlanController.CustomActionsSectionAnchor);
+    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
+
+    string formPostUrl = Url.Action("CustomActionDescriptionPost", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId = Model.CustomAction.CustomActionId, returnToReview = Model.ReturnToReview ? true : (bool?) null});
+
+    ViewBag.Title = $"Step 2: description and supporting text - Custom action to {Model.ActionsTo} - Action plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
+}
+
+@section BeforeMain {
+    @await Html.PartialAsync("_CustomActionBreadcrumbs", Model)
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+        @(await Html.GovUkErrorSummaryIfNeeded())
+
+        <span class="govuk-caption-l">Custom action to @(Model.ActionsTo)</span>
+        <h1 class="govuk-heading-l">
+            Step 2 of 3
+        </h1>
+        <p class="govuk-body govuk-!-margin-bottom-8">
+            The information you write here will be published as part of your action plan on the gender pay gap service.
+        </p>
+
+        <form method="post" action="@(formPostUrl)">
+            @Html.AntiForgeryToken()
+
+            @await Html.GovUkCharacterCountFor(
+                m => m.Description,
+                new()
+                {
+                    Rows = 5,
+                    Label = new()
+                    {
+                        HtmlOrText = new("Description"),
+                        Classes = ["govuk-label--m"]
+                    },
+                    Hint = new()
+                    {
+                        HtmlOrText = Model.CustomAction.NewStatus switch
+                        {
+                            ActionStatus.NewOrInProgress => new(
+                                @<text>
+                                     <div class="govuk-hint govuk-!-margin-bottom-2">
+                                         You must add further details about:
+                                     </div>
+                                     <ul class="govuk-hint govuk-!-margin-top-2 govuk-!-margin-bottom-3">
+                                         <li>the purpose of this action</li>
+                                         <li>the benefits or goals your organisation plans to achieve</li>
+                                     </ul>
+                                     <div class="govuk-hint">
+                                         You can write up to @CustomActionDescriptionViewModel.MaxWords words. You cannot upload files or add links.
+                                     </div>
+                                 </text>),
+                            ActionStatus.Embedded => new(
+                                @<text>
+                                     <div class="govuk-hint govuk-!-margin-bottom-2">
+                                         You must add further details about:
+                                     </div>
+                                     <ul class="govuk-hint govuk-!-margin-top-2 govuk-!-margin-bottom-3">
+                                         <li>the purpose of this action</li>
+                                         <li>the benefits or goals your organisation wanted to achieve</li>
+                                     </ul>
+                                     <div class="govuk-hint">
+                                         You can write up to @CustomActionDescriptionViewModel.MaxWords words. You cannot upload files or add links.
+                                     </div>
+                                 </text>),
+                            _ => throw new ArgumentOutOfRangeException()
+                        }
+                    },
+                    FormGroup = new() {Classes = ["govuk-!-margin-bottom-8"]}
+                }
+            )
+
+            @(await Html.GovUkCharacterCountFor(
+                m => m.SupportingText,
+                new()
+                {
+                    Rows = 5,
+                    Label = new()
+                    {
+                        HtmlOrText = new("Supporting text"),
+                        Classes = ["govuk-label--m"]
+                    },
+                    Hint = new()
+                    {
+                        HtmlOrText = Model.CustomAction.NewStatus switch
+                        {
+                            ActionStatus.NewOrInProgress => new(
+                                @<text>
+                                     <div class="govuk-hint govuk-!-margin-bottom-2">
+                                         You must add further details about:
+                                     </div>
+                                     <ul class="govuk-hint govuk-!-margin-top-2 govuk-!-margin-bottom-3">
+                                         <li>why your organisation has chosen this action</li>
+                                         <li>how you will track and understand that this action is improving gender equality in your organisation</li>
+                                     </ul>
+                                     <div class="govuk-hint">
+                                         You can write up to @(CustomActionDescriptionViewModel.MaxWords) words. You cannot upload files or add links.
+                                     </div>
+                                </text>),
+                            ActionStatus.Embedded => new(
+                                @<text>
+                                     <div class="govuk-hint govuk-!-margin-bottom-2">
+                                         You can use this section to add further details about how your organisation made this action an established part of your working practice.
+                                         This might include:
+                                     </div>
+                                     <ul class="govuk-hint govuk-!-margin-top-2 govuk-!-margin-bottom-3">
+                                         <li>how your organisation implemented this action</li>
+                                         <li>what the results have been</li>
+                                     </ul>
+                                     <div class="govuk-hint">
+                                         You can write up to @(CustomActionDescriptionViewModel.MaxWords) words. You cannot upload files or add links.
+                                     </div>
+                                </text>),
+                             _ => throw new ArgumentOutOfRangeException()
+                        }
+                    }
+                }
+            ))
+
+            <p class="govuk-body">
+                @(await Html.GovUkButton(new()
+                {
+                    HtmlOrText = new HtmlOrText("Save and continue"),
+                    Classes = ["govuk-!-margin-bottom-0", "govuk-!-margin-top-4"],
+                }))
+            </p>
+        </form>
+
+        <p class="govuk-body">
+            <a class="govuk-link" href="@(actionsListUrl)">
+                Cancel and return to actions to @(Model.ActionsTo)
+            </a>
+        </p>
+    </div>
+</div>

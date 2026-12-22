@@ -1,0 +1,59 @@
+@using GenderPayGap.Core.Helpers
+@using GovUkDesignSystemDotNet
+@using GenderPayGap.Core
+@using GenderPayGap.WebUI.Controllers.ActionPlans
+@model GenderPayGap.WebUI.Models.ActionPlans.CustomActionRemoveEvidenceViewModel
+
+@{
+    string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
+    string actionsListUrl = Url.Action(Model.ActionTag == ActionTag.GenderPayGap ? "ActionPlanSelectActionsGenderPayGapGet" : "ActionPlanSelectActionsMenopauseGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear}, null, null, ActionPlanController.CustomActionsSectionAnchor);
+    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
+    long customActionId = Model.CustomAction.CustomActionId;
+    string evidenceName = $"Evidence {Model.EvidenceNumber}";
+
+    string removeUrl = Url.Action("CustomActionRemoveEvidencePost", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId, evidenceId = Model.Evidence.CustomActionEvidenceId});
+    string reviewUrl = Url.Action("CustomActionReviewGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId});
+
+    ViewBag.Title = $"Remove {evidenceName.ToLower()} - Custom action to {Model.ActionsTo} - Action plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
+}
+
+@section BeforeMain {
+    @await Html.PartialAsync("_CustomActionBreadcrumbs", Model)
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+        <span class="govuk-caption-l">Custom action to @(Model.ActionsTo)</span>
+        <h1 class="govuk-heading-l">
+            Are you sure you want to remove this evidence?
+        </h1>
+
+        <div class="govuk-summary-card">
+            <div class="govuk-summary-card__title-wrapper">
+                <h2 class="govuk-summary-card__title">@(evidenceName)</h2>
+            </div>
+            <div class="govuk-summary-card__content">
+                @await Html.PartialAsync("_CustomActionEvidenceSummaryList", Model.Evidence)
+            </div>
+        </div>
+
+        <form method="post" action="@(removeUrl)">
+            @Html.AntiForgeryToken()
+            <div class="govuk-button-group govuk-!-margin-top-4">
+                @(await Html.GovUkButton(new()
+                {
+                    HtmlOrText = new HtmlOrText("Yes, remove this evidence"),
+                    Classes = ["govuk-button--warning"],
+                }))
+                <a class="govuk-link" href="@(reviewUrl)">No, keep this evidence</a>
+            </div>
+        </form>
+
+        <p class="govuk-body">
+            <a class="govuk-link" href="@(actionsListUrl)">
+                Cancel and return to actions to @(Model.ActionsTo)
+            </a>
+        </p>
+    </div>
+</div>

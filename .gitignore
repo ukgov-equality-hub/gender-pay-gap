@@ -588,3 +588,6 @@ GPG IP Denylist.txt
 
 # Crash log files
 *.log
+
+# Claude desktop app browser preview config (personal, machine-specific)
+/.claude/launch.json

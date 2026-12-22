@@ -1,0 +1,79 @@
+@using GenderPayGap.Core
+@using GenderPayGap.Core.Helpers
+@using GovUkDesignSystemDotNet
+@using GenderPayGap.WebUI.Controllers.ActionPlans
+@model GenderPayGap.WebUI.Models.ActionPlans.CustomActionDeleteViewModel
+
+@{
+    string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
+    string actionsListUrl = Url.Action(Model.ActionTag == ActionTag.GenderPayGap ? "ActionPlanSelectActionsGenderPayGapGet" : "ActionPlanSelectActionsMenopauseGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear}, null, null, ActionPlanController.CustomActionsSectionAnchor);
+    string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
+    long customActionId = Model.CustomAction.CustomActionId;
+    int evidenceCount = Model.CustomAction.CustomActionEvidences.Count;
+
+    string deleteUrl = Url.Action("CustomActionDeletePost", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId});
+    string reviewUrl = Url.Action("CustomActionReviewGet", "ActionPlan", new {encryptedOrganisationId, reportingYear = Model.ReportingYear, customActionId});
+
+    ViewBag.Title = $"Delete custom action - Custom action to {Model.ActionsTo} - Action plan {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
+}
+
+@section BeforeMain {
+    @await Html.PartialAsync("_CustomActionBreadcrumbs", Model)
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+        <span class="govuk-caption-l">Custom action to @(Model.ActionsTo)</span>
+        <h1 class="govuk-heading-l">
+            Are you sure you want to delete this custom action?
+        </h1>
+
+        <dl class="govuk-summary-list">
+            <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">Title</dt>
+                <dd class="govuk-summary-list__value">
+                    @(!string.IsNullOrWhiteSpace(Model.CustomAction.Title) ? Model.CustomAction.Title : "Untitled custom action")
+                </dd>
+            </div>
+            <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">Status</dt>
+                <dd class="govuk-summary-list__value">
+                    @(Model.CustomAction.NewStatus.GetDisplayName())
+                </dd>
+            </div>
+            <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">Evidence</dt>
+                <dd class="govuk-summary-list__value">
+                    @(evidenceCount == 1 ? "1 piece of evidence" : $"{evidenceCount} pieces of evidence")
+                </dd>
+            </div>
+        </dl>
+
+        <div class="govuk-warning-text">
+            <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
+            <strong class="govuk-warning-text__text">
+                <span class="govuk-visually-hidden">Warning</span>
+                The custom action and all its evidence will be deleted.
+            </strong>
+        </div>
+
+        <form method="post" action="@(deleteUrl)">
+            @Html.AntiForgeryToken()
+            <div class="govuk-button-group">
+                @(await Html.GovUkButton(new()
+                {
+                    HtmlOrText = new HtmlOrText("Yes, delete this custom action"),
+                    Classes = ["govuk-button--warning"],
+                }))
+                <a class="govuk-link" href="@(reviewUrl)">No, keep this custom action</a>
+            </div>
+        </form>
+
+        <p class="govuk-body">
+            <a class="govuk-link" href="@(actionsListUrl)">
+                Cancel and return to actions to @(Model.ActionsTo)
+            </a>
+        </p>
+    </div>
+</div>

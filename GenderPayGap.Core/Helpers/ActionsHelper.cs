@@ -33,9 +33,9 @@ public static class ActionCategoriesExtensions
 public enum ActionTag
 {
     [Display(Name = "Select actions to address your gender pay gap")]
-    GenderPayGap,
+    GenderPayGap = 1,
     [Display(Name = "Select actions to support employees experiencing menopause")]
-    Menopause
+    Menopause = 2
 }
 
 public static class ActionTagExtensions
@@ -128,7 +128,8 @@ public static class ActionsHelper
                 Category = ActionCategories.RecruitingStaff,
                 Tags = [ActionTag.GenderPayGap, ActionTag.Menopause],
                 Name = "Advertise flexible working arrangements in job adverts",
-                Summary = "Flexible working policies can aid work-life balance, especially for people with caring roles. Advertising flexibility can attract a wider, more diverse group of applicants."
+                Summary = "Flexible working policies can aid work-life balance, especially for people with caring roles. Advertising flexibility can attract a wider, more diverse group of applicants.",
+                GuidanceUrl = "https://www.gov.uk/government/publications/advertise-leave-policies-in-job-adverts/advertise-leave-policies-in-job-adverts",
             }
         },
         {
