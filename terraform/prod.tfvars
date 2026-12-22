@@ -9,3 +9,5 @@ create_redirect_from_www_domain = true
 dns_record_www_domain_including_dot = "www."
 
 prevent_email_spoofing = true
+
+backups_object_lock_mode = "COMPLIANCE"

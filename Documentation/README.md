@@ -11,6 +11,7 @@ Environments and deployments:
 
 Database:
 * [Database migrations](Database%20migrations.md)
+* [Backups](Backups.md)
 
 Load testing:
 * [Load testing](Load%20testing.md)
