@@ -64,11 +64,6 @@ namespace GenderPayGap.WebUI.BackgroundJobs
                 ScheduledJobIds.NotifyUsersAndRetireInactiveAccountsJobId,
                 j => j.NotifyUsersAndRetireInactiveAccounts(),
                 "50 5 * * *" /* 5:50 once per day */);
-
-            // Removed jobs
-            // Hangfire stores recurring jobs in the database, so we have to remove them explicitly
-            // (otherwise Hangfire keeps trying to run them, and fails because the class no longer exists)
-            RecurringJob.RemoveIfExists(RemovedScheduledJobIds.BackupDatabaseToJsonFileJobId);
         }
 
         public void AddEmailToQueue(NotifyEmail notifyEmail)
@@ -90,11 +85,5 @@ namespace GenderPayGap.WebUI.BackgroundJobs
         public const string AnonymiseThreeYearOldFeedbackJobId = "ANONYMISE_THREE_YEAR_OLD_FEEDBACK_JOB";
         public const string NotifyUsersAndRetireInactiveAccountsJobId = "NOTIFY_USERS_AND_RETIRE_INACTIVE_ACCOUNT_JOB";
 
-    }
-
-    internal class RemovedScheduledJobIds
-    {
-        // The nightly ECS backups task (see Documentation/Backups.md) replaced this job
-        public const string BackupDatabaseToJsonFileJobId = "BACKUP_DATABASE_TO_JSON_FILE_JOB";
     }
 }
