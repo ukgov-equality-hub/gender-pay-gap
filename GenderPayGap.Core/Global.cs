@@ -63,7 +63,6 @@ namespace GenderPayGap.Core
 
         public static string GoogleAnalyticsAccountId => Config.GetAppSetting("GoogleAnalyticsAccountId");
         public static List<string> GeoDistributionList => Config.GetAppSetting("GEODistributionList").Split(";", StringSplitOptions.RemoveEmptyEntries).ToList();
-        public static TimeSpan TimeToKeepBackupFiles => TimeSpan.FromDays(Config.GetAppSettingInt("DaysToKeepBackupFiles", defaultValue: 35));
         public static bool LogToSentry => Config.GetAppSettingBool("LogToSentry", defaultValue: false);
         #endregion
 

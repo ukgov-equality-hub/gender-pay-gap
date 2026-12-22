@@ -1,16 +1,11 @@
-﻿using Newtonsoft.Json;
-
-namespace GenderPayGap.Database
+﻿namespace GenderPayGap.Database
 {
     [Serializable]
-    [JsonObject(MemberSerialization.OptIn)]
     public class PublicSectorType
     {
 
-        [JsonProperty]
         public int PublicSectorTypeId { get; set; }
 
-        [JsonProperty]
         public string Description { get; set; }
 
         public override bool Equals(object obj)

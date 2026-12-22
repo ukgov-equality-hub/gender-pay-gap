@@ -1,10 +1,8 @@
 ﻿using GenderPayGap.Core;
 using GenderPayGap.Extensions;
-using Newtonsoft.Json;
 
 namespace GenderPayGap.Database
 {
-    [JsonObject(MemberSerialization.OptIn)]
     public partial class Organisation
     {
 
@@ -20,28 +18,17 @@ namespace GenderPayGap.Database
             UserOrganisations = new HashSet<UserOrganisation>();
         }
 
-        [JsonProperty]
         public long OrganisationId { get; set; }
-        [JsonProperty]
         public string CompanyNumber { get; set; }
-        [JsonProperty]
         public string OrganisationName { get; set; }
-        [JsonProperty]
         public SectorTypes SectorType { get; set; }
-        [JsonProperty]
         public OrganisationStatuses Status { get; set; }
-        [JsonProperty]
         public DateTime StatusDate { get; set; } = VirtualDateTime.Now;
-        [JsonProperty]
         public string StatusDetails { get; set; }
-        [JsonProperty]
         public DateTime Created { get; set; } = VirtualDateTime.Now;
-        [JsonProperty]
         public long? LatestPublicSectorTypeId { get; set; }
 
-        [JsonProperty]
         public DateTime? LastCheckedAgainstCompaniesHouse { get; set; }
-        [JsonProperty]
         public bool OptedOutFromCompaniesHouseUpdate { get; set; } = false;
 
         public virtual OrganisationPublicSectorType LatestPublicSectorType { get; set; }

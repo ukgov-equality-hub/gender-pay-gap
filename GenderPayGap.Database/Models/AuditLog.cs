@@ -4,24 +4,16 @@ using Newtonsoft.Json;
 
 namespace GenderPayGap.Database.Models
 {
-    [JsonObject(MemberSerialization.OptIn)]
     public class AuditLog
     {
 
-        [JsonProperty]
         public long AuditLogId { get; set; }
-        [JsonProperty]
         public AuditedAction Action { get; set; }
-        [JsonProperty]
         public DateTime CreatedDate { get; set; }
-        [JsonProperty]
         public string DetailsString { get; set; }
 
-        [JsonProperty]
         public long? OrganisationId { get; set; }
-        [JsonProperty]
         public long? OriginalUserId { get; set; }
-        [JsonProperty]
         public long? ImpersonatedUserId { get; set; }
 
         [ForeignKey("OrganisationId")]
