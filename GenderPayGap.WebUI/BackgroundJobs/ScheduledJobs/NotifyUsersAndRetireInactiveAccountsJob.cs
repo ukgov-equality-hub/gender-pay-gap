@@ -74,9 +74,38 @@ namespace GenderPayGap.WebUI.BackgroundJobs.ScheduledJobs
 
                 UserAnonymisationHelper.AnonymiseAndRetireUser(user, "User retired by RetireInactiveAccountsJob");
                 UserAnonymisationHelper.AnonymiseAuditLogsForUser(userAuditLogs);
+                InactivateOrganisationsOfUser(user);
             }
-            
+
             dataRepository.SaveChanges();
+        }
+
+        // Same as when an admin changes a user's status from Active to Retired (AdminUserStatusController)
+        // Moves the user's registrations to InactiveUserOrganisations, so they no longer show as registered to the organisations
+        private void InactivateOrganisationsOfUser(User user)
+        {
+            foreach (UserOrganisation userOrganisation in user.UserOrganisations.ToList())
+            {
+                dataRepository.Insert(CreateInactiveUserOrganisationFromUserOrganisation(userOrganisation));
+                dataRepository.Delete(userOrganisation);
+            }
+        }
+
+        private static InactiveUserOrganisation CreateInactiveUserOrganisationFromUserOrganisation(UserOrganisation userOrganisation)
+        {
+            return new InactiveUserOrganisation
+            {
+                UserId = userOrganisation.UserId,
+                OrganisationId = userOrganisation.OrganisationId,
+                PIN = userOrganisation.PIN,
+                PINSentDate = userOrganisation.PINSentDate,
+                PITPNotifyLetterId = userOrganisation.PITPNotifyLetterId,
+                PINConfirmedDate = userOrganisation.PINConfirmedDate,
+                ConfirmAttemptDate = userOrganisation.ConfirmAttemptDate,
+                ConfirmAttempts = userOrganisation.ConfirmAttempts,
+                Method = userOrganisation.Method,
+                Created = userOrganisation.Created
+            };
         }
     }
 }
