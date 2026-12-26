@@ -7,7 +7,7 @@
 
 @{
     string reportingYearFormatted = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
-    ViewBag.Title = $"{Model.Organisation.OrganisationName} gender pay gap report for {reportingYearFormatted} reporting year";
+    ViewBag.Title = $"Gender pay gap report for {reportingYearFormatted} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
 }
 
 @section BeforeMain {

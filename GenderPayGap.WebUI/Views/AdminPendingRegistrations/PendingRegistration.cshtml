@@ -7,7 +7,7 @@
 @model GenderPayGap.WebUI.Models.Admin.AdminPendingRegistrationViewModel
 
 @{
-    ViewBag.Title = "Review pending registration request - Gender pay gap service";
+    ViewBag.Title = "Review registration request - Pending Registrations - Administration - Gender pay gap service - GOV.UK";
 
     List<User> otherUsers = Model.UserOrganisation.Organisation.UserOrganisations
         .Except(new[] {Model.UserOrganisation})

@@ -1,7 +1,7 @@
 ﻿@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.RemoveUserFromOrganisation.RemoveUserFromOrganisationViewModel
 @{
-    ViewBag.Title = "Remove organisation reason - Gender pay gap service";
+    ViewBag.Title = $"User successfully removed - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
     string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
     bool userRemovedSelf = Model.UserToRemove.UserId == Model.LoggedInUser.UserId;
 }

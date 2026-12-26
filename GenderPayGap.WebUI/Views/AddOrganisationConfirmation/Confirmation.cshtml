@@ -8,15 +8,15 @@
 
     if (userOrg.PINConfirmedDate.HasValue)
     {
-        ViewBag.Title = "You are already registered - Gender pay gap service";
+        ViewBag.Title = $"You are already registered - {userOrg.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
     }
     else if (userOrg.PINSentDate.HasValue)
     {
-        ViewBag.Title = "We're sending you a PIN by post - Gender pay gap service";
+        ViewBag.Title = "We're sending you a PIN by post - Gender pay gap service - GOV.UK";
     }
     else
     {
-        ViewBag.Title = "We've got your details, we'll review them and email you to confirm - Gender pay gap service";
+        ViewBag.Title = "We've got your details - Gender pay gap service - GOV.UK";
     }
 }
 

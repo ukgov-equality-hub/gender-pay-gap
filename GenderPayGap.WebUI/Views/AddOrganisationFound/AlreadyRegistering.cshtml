@@ -8,8 +8,8 @@
     string encryptedOrgId = Encryption.EncryptId(userOrg.OrganisationId);
 
     ViewBag.Title = userOrg.PINConfirmedDate.HasValue
-        ? "You are already registered - Gender pay gap service"
-        : "You are already registering - Gender pay gap service";
+        ? $"You are already registered - {userOrg.Organisation.OrganisationName} - Gender pay gap service - GOV.UK"
+        : $"You are already registering - {userOrg.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
 }
 
 @section BeforeMain {

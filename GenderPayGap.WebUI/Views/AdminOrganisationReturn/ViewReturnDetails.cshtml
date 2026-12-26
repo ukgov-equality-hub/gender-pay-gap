@@ -6,7 +6,7 @@
 @model GenderPayGap.WebUI.Models.Admin.AdminOrganisationReturnDetailsViewModel
 
 @{
-    ViewBag.Title = $"Return details - {Model.Organisation.OrganisationName} - Administration - Gender pay gap service";
+    ViewBag.Title = $"Return details - Reporting year {ReportingYearsHelper.FormatYearAsReportingPeriod(Model.Year)} - {Model.Organisation.OrganisationName} - Administration - Gender pay gap service - GOV.UK";
 }
 
 @section BeforeMain {

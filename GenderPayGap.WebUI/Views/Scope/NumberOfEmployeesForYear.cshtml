@@ -5,7 +5,7 @@
 @{
     string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
     string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriod(Model.ReportingYear);
-    ViewBag.Title = $"Number of employees for your organisation - Gender pay gap service";
+    ViewBag.Title = $"Number of employees - Reporting year {formattedReportingYears} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
 }
 
 @section BeforeMain {

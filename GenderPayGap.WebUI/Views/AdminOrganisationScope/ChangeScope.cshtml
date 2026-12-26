@@ -5,8 +5,8 @@
 @model GenderPayGap.WebUI.Models.Admin.AdminChangeScopeViewModel
 
 @{
-    ViewBag.Title = "Change scope - Administration - Gender pay gap service";
     string formattedReportingYears = ReportingYearsHelper.FormatYearAsReportingPeriod(Model.ReportingYear);
+    ViewBag.Title = $"Change scope - Reporting year {formattedReportingYears} - {Model.OrganisationName} - Administration - Gender pay gap service - GOV.UK";
 }
 
 @section BeforeMain {
