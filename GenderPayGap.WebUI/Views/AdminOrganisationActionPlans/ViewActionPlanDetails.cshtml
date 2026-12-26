@@ -6,7 +6,7 @@
 @model GenderPayGap.WebUI.Models.Admin.AdminOrganisationActionPlanDetailsViewModel
 
 @{
-    ViewBag.Title = $"Action Plan details - {Model.Organisation.OrganisationName} - Administration - Gender pay gap service";
+    ViewBag.Title = $"Action Plan details - Reporting year {ReportingYearsHelper.FormatYearAsReportingPeriod(Model.Year)} - {Model.Organisation.OrganisationName} - Administration - Gender pay gap service - GOV.UK";
 }
 
 @section BeforeMain {

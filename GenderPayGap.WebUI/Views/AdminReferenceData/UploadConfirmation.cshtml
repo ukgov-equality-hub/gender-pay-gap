@@ -2,7 +2,8 @@
 @using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.Admin.FileUploadType
 @{
-    ViewBag.Title = "Reference Data - Administration - Gender pay gap service";
+    string sicCodesOrSicSections = Model == FileUploadType.SicCode ? "SIC codes" : "SIC sections";
+    ViewBag.Title = $"{sicCodesOrSicSections} were updated successfully - Reference Data - Administration - Gender pay gap service - GOV.UK";
 }
 
 @section BeforeMain {

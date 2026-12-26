@@ -3,7 +3,7 @@
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @model GenderPayGap.WebUI.Models.RemoveUserFromOrganisation.RemoveUserFromOrganisationViewModel
 @{
-    ViewBag.Title = "Confirm removal of user - Gender pay gap service";
+    ViewBag.Title = $"Confirm removal of user - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
     string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
     string encryptedUserId = Encryption.EncryptId(Model.UserToRemove.UserId);
     bool userRemovingSelf = Model.UserToRemove.UserId == Model.LoggedInUser.UserId;

@@ -3,7 +3,7 @@
 @{
     string encryptedOrganisationId = Encryption.EncryptId(Model.Organisation.OrganisationId);
     
-    ViewBag.Title = "Service activated - Gender pay gap reporting service";
+    ViewBag.Title = $"You can now report gender pay gap data - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
 }
 
 @section BeforeMain {

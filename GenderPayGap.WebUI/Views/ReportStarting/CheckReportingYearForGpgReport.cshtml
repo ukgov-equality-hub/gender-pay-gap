@@ -6,7 +6,7 @@
     string reportingYear = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.ReportingYear);
     string previousReportingYear = ReportingYearsHelper.FormatYearAsReportingPeriodLongFormat(Model.PreviousReportingYear);
 
-    ViewBag.Title = $"Are you reporting for the right year? - Gender pay gap service - GOV.UK";
+    ViewBag.Title = $"Are you reporting for the right year? - Reporting year {ReportingYearsHelper.FormatYearAsReportingPeriod(Model.ReportingYear)} - {Model.Organisation.OrganisationName} - Gender pay gap service - GOV.UK";
 }
 
 @section BeforeMain {
