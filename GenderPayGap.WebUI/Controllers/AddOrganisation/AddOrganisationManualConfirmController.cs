@@ -1,6 +1,8 @@
-﻿using GenderPayGap.Core.Interfaces;
+﻿using GenderPayGap.Core;
+using GenderPayGap.Core.Interfaces;
 using GenderPayGap.Database;
 using GenderPayGap.Extensions;
+using GenderPayGap.WebUI.ExternalServices.CompaniesHouse;
 using GenderPayGap.WebUI.Helpers;
 using GenderPayGap.WebUI.Models.AddOrganisation;
 using GenderPayGap.WebUI.Repositories;
@@ -16,15 +18,18 @@ namespace GenderPayGap.WebUI.Controllers.AddOrganisation
     {
 
         private readonly IDataRepository dataRepository;
+        private readonly CompaniesHouseAPI companiesHouseApi;
         private readonly OrganisationService organisationService;
         private readonly RegistrationRepository registrationRepository;
 
         public AddOrganisationManualConfirmController(
             IDataRepository dataRepository,
+            CompaniesHouseAPI companiesHouseApi,
             OrganisationService organisationService,
             RegistrationRepository registrationRepository)
         {
             this.dataRepository = dataRepository;
+            this.companiesHouseApi = companiesHouseApi;
             this.organisationService = organisationService;
             this.registrationRepository = registrationRepository;
         }
@@ -55,6 +60,28 @@ namespace GenderPayGap.WebUI.Controllers.AddOrganisation
                 return RedirectToAction("ManualConfirmGet", "AddOrganisationManualConfirm", viewModel);
             }
 
+            if (!string.IsNullOrWhiteSpace(viewModel.CompanyNumber))
+            {
+                // The name and company number came from the URL / form, so check them against Companies House
+                CompaniesHouseCompany companiesHouseCompany = companiesHouseApi.GetCompany(viewModel.CompanyNumber);
+                viewModel.CompanyNumber = companiesHouseCompany.CompanyNumber ?? viewModel.CompanyNumber;
+                viewModel.OrganisationName = UpdateFromCompaniesHouseService.FirstHundredChars(companiesHouseCompany.CompanyName);
+
+                bool organisationAlreadyExists = dataRepository.GetAll<Organisation>()
+                    .Where(o => o.CompanyNumber == viewModel.CompanyNumber)
+                    .Any(o => o.Status == OrganisationStatuses.Active || o.Status == OrganisationStatuses.Pending);
+
+                if (organisationAlreadyExists || !UpdateFromCompaniesHouseService.IsCompaniesHouseAddressMissing(companiesHouseCompany))
+                {
+                    // We already have this organisation (e.g. a colleague has just added it), or Companies House has its address
+                    // Either way, the "Found" page is the right place to add it
+                    return RedirectToAction(
+                        "FoundGet",
+                        "AddOrganisationFound",
+                        new { companyNumber = viewModel.CompanyNumber, query = viewModel.Query, sector = viewModel.Sector });
+                }
+            }
+
             User user = ControllerHelper.GetGpgUserFromAspNetUser(User, dataRepository);
 
             Organisation organisation = organisationService.CreateOrganisationFromManualDataEntry(
@@ -69,7 +96,7 @@ namespace GenderPayGap.WebUI.Controllers.AddOrganisation
                 viewModel.Country,
                 viewModel.PostCode,
                 viewModel.GetIsUkAddressAsBoolean(),
-                null, // TODO ASK USER FOR COMPANY NUMBER
+                viewModel.CompanyNumber, // This is null, unless the user chose a company from Companies House
                 viewModel.SicCodes,
                 user);
 

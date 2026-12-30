@@ -86,15 +86,29 @@ namespace GenderPayGap.WebUI.Services
             List<int> sicCodes,
             User requestingUser)
         {
-            Organisation organisation = new Organisation
+            // Company numbers must be unique in our database
+            // So, if we have a Retired or Deleted organisation with this company number, we need to re-use it
+            Organisation existingOrganisation = string.IsNullOrWhiteSpace(companyNumber)
+                ? null
+                : dataRepository.GetAll<Organisation>().FirstOrDefault(org => org.CompanyNumber == companyNumber);
+
+            if (existingOrganisation != null)
+            {
+                PrepareExistingOrganisationForManualDataEntry(existingOrganisation, sector, organisationName, requestingUser);
+            }
+
+            Organisation organisation = existingOrganisation ?? new Organisation
             {
                 SectorType = sector,
                 CompanyNumber = companyNumber
             };
 
-            SetInitialStatus(organisation, requestingUser, SourceOfData.Manual);
+            if (existingOrganisation == null)
+            {
+                SetInitialStatus(organisation, requestingUser, SourceOfData.Manual);
 
-            AddOrganisationName(organisation, organisationName, SourceOfData.Manual);
+                AddOrganisationName(organisation, organisationName, SourceOfData.Manual);
+            }
 
             AddOrganisationAddress(
                 organisation,
@@ -111,12 +125,56 @@ namespace GenderPayGap.WebUI.Services
 
             AddOrganisationSicCodes(organisation, sicCodes, SourceOfData.Manual);
 
-            SetInitialScopes(organisation);
+            if (existingOrganisation == null)
+            {
+                SetInitialScopes(organisation);
 
-            dataRepository.Insert(organisation);
+                dataRepository.Insert(organisation);
+            }
+
             dataRepository.SaveChanges();
 
             return organisation;
+        }
+
+        private void PrepareExistingOrganisationForManualDataEntry(
+            Organisation organisation,
+            SectorTypes sector,
+            string organisationName,
+            User requestingUser)
+        {
+            OrganisationStatuses oldStatus = organisation.Status;
+            if (oldStatus != OrganisationStatuses.Retired && oldStatus != OrganisationStatuses.Deleted)
+            {
+                throw new InvalidOperationException(
+                    $"Cannot manually re-create organisation {organisation.OrganisationId} because its status is {oldStatus}");
+            }
+
+            // Use "Pending" (not "Active") because the user typed in these details, so an admin needs to review them
+            organisation.SetStatus(OrganisationStatuses.Pending, requestingUser.UserId, "Manually registered");
+            organisation.SectorType = sector;
+
+            if (organisation.OrganisationName != organisationName)
+            {
+                AddOrganisationName(organisation, organisationName, SourceOfData.Manual);
+            }
+
+            foreach (OrganisationAddress address in organisation.OrganisationAddresses.Where(a => a.Status != AddressStatuses.Retired))
+            {
+                address.Status = AddressStatuses.Retired;
+                address.StatusDate = VirtualDateTime.Now;
+            }
+
+            foreach (OrganisationSicCode sicCode in organisation.OrganisationSicCodes.Where(sc => sc.Retired == null))
+            {
+                sicCode.Retired = VirtualDateTime.Now;
+            }
+
+            auditLogger.AuditChangeToOrganisation(
+                AuditedAction.UserReactivatedOrganisationAutomatically,
+                organisation,
+                new { PreviousStatus = oldStatus, NewStatus = OrganisationStatuses.Pending, Reason = "Manually registered" },
+                requestingUser);
         }
 
         private Organisation SetDeletedRetiredOrganisationToActive(Organisation existingOrganisation, User requestingUser)

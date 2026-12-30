@@ -29,6 +29,7 @@
             @(await Html.GovUkErrorSummaryIfNeeded())
 
             @(Html.HiddenFor(m => m.Query))
+            @(Html.HiddenFor(m => m.CompanyNumber))
             @(Html.HiddenFor(m => m.OrganisationName))
             @(Html.HiddenFor(m => m.PoBox))
             @(Html.HiddenFor(m => m.Address1))

@@ -31,6 +31,10 @@ namespace GenderPayGap.WebUI.Models.AddOrganisation
         [GovUkValidateCharacterCount(Limit = 100, Units = CharacterCountMaxLengthUnit.Characters, NameAtStartOfSentence = "Employer name", NameWithinSentence = "employer name")]
         public string OrganisationName { get; set; }
 
+        // Only set when the user chose a company from Companies House that doesn't have an address
+        //   (in which case, the name and company number come from Companies House and the user can't edit them)
+        public string CompanyNumber { get; set; }
+
         [GovUkValidateCharacterCount(Limit = 30, Units = CharacterCountMaxLengthUnit.Characters, NameAtStartOfSentence = "PO Box", NameWithinSentence = "PO Box")]
         public string PoBox { get; set; }
         

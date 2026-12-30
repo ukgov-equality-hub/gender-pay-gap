@@ -73,6 +73,13 @@ namespace GenderPayGap.WebUI.Services
         public void UpdateSicCode(Organisation organisation, CompaniesHouseCompany organisationFromCompaniesHouse)
         {
             List<string> companySicCodes = organisationFromCompaniesHouse.SicCodes ?? new List<string>();
+
+            if (companySicCodes.Count == 0 && organisation.GetSicCodes().Any(sicCode => sicCode.Source == "Manual"))
+            {
+                // Companies House doesn't have any SIC codes for this organisation, so keep the ones that the user gave us
+                return;
+            }
+
             RetireExtraSicCodes(organisation, companySicCodes);
             AddNewSicCodes(organisation, companySicCodes);
         }
@@ -135,6 +142,13 @@ namespace GenderPayGap.WebUI.Services
             dataRepository.Insert(newOrganisationAddressFromCompaniesHouse);
         }
 
+        public static bool IsCompaniesHouseAddressMissing(CompaniesHouseCompany organisationFromCompaniesHouse)
+        {
+            CompaniesHouseAddress companiesHouseAddress = organisationFromCompaniesHouse.RegisteredOfficeAddress;
+            return companiesHouseAddress == null
+                   || IsNewOrganisationAddressNullOrEmpty(CreateOrganisationAddressFromCompaniesHouseAddress(companiesHouseAddress));
+        }
+
         private static bool IsNewOrganisationAddressNullOrEmpty(OrganisationAddress address)
         {
             // Some organisations are not required to provide information to Companies House, and so we might get an empty
@@ -159,7 +173,7 @@ namespace GenderPayGap.WebUI.Services
 
         public static OrganisationAddress CreateOrganisationAddressFromCompaniesHouseAddress(CompaniesHouseAddress companiesHouseAddress)
         {
-            string premisesAndLine1 = companiesHouseAddress.GetAddressLineFromPremisesAndAddressLine1();
+            string premisesAndLine1 = companiesHouseAddress?.GetAddressLineFromPremisesAndAddressLine1();
             bool? isUkAddress = null;
             if (PostcodesIoApi.IsValidPostcode(companiesHouseAddress?.PostalCode))
             {
@@ -211,7 +225,7 @@ namespace GenderPayGap.WebUI.Services
                 StringComparison.Ordinal);
         }
 
-        private static string FirstHundredChars(string str)
+        public static string FirstHundredChars(string str)
         {
             if (str == null)
             {
