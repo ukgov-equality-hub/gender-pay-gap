@@ -106,13 +106,25 @@
                             Model.Validate = null; // Required to make the "edit" link work correctly
                             Model.Editing = true; // Required to make the "edit" link work correctly
                         }
-                        <a id="edit-organisation-name" href="@(Url.Action("ManualName", "AddOrganisationManualName", Model))"
-                           class="govuk-link">
-                            edit
-                            <span class="govuk-visually-hidden">employer name</span>
-                        </a>
+                        @if (string.IsNullOrWhiteSpace(Model.CompanyNumber))
+                        {
+                            <a id="edit-organisation-name" href="@(Url.Action("ManualName", "AddOrganisationManualName", Model))"
+                               class="govuk-link">
+                                edit
+                                <span class="govuk-visually-hidden">employer name</span>
+                            </a>
+                        }
                     </td>
                 </tr>
+
+                @if (!string.IsNullOrWhiteSpace(Model.CompanyNumber))
+                {
+                    <tr class="govuk-table__row">
+                        <th scope="row" class="govuk-table__header">Company number</th>
+                        <td class="govuk-table__cell">@(Model.CompanyNumber)</td>
+                        <td class="govuk-table__cell"></td>
+                    </tr>
+                }
 
                 <tr class="govuk-table__row">
                     @{
@@ -276,6 +288,7 @@
         @(Html.AntiForgeryToken())
         @(Html.HiddenFor(m => m.Sector))
         @(Html.HiddenFor(m => m.Query))
+        @(Html.HiddenFor(m => m.CompanyNumber))
         @(Html.HiddenFor(m => m.OrganisationName))
         @(Html.HiddenFor(m => m.PoBox))
         @(Html.HiddenFor(m => m.Address1))

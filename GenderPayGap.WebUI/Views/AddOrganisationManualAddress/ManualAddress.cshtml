@@ -1,4 +1,5 @@
-﻿@using GovUkDesignSystemDotNet
+﻿@using GenderPayGap.WebUI.Models.AddOrganisation
+@using GovUkDesignSystemDotNet
 @model GenderPayGap.WebUI.Models.AddOrganisation.AddOrganisationManualViewModel
 @{
     ViewBag.Title = "Registered address of employer - Gender pay gap service";
@@ -12,6 +13,16 @@
         {
             Model.Editing = null; // To make the url look a bit nicer (the Review page implies we're editing so there's no need for "Editing" in the url)
             backLinkHref = Url.Action("ManualConfirmGet", "AddOrganisationManualConfirm", Model);
+        }
+        else if (!string.IsNullOrWhiteSpace(Model.CompanyNumber))
+        {
+            // The name came from Companies House, so the user skipped the "Name" page and came straight from the search results
+            backLinkHref = Url.Action("Search", "AddOrganisationSearch",
+                new
+                {
+                    Sector = AddOrganisationSector.Private.ToString().ToLower() /* to make the URL look nice (lower case)*/,
+                    Query = Model.Query
+                }) + $"#search-result-coho-{Model.CompanyNumber}";
         }
         else
         {
@@ -39,6 +50,7 @@
             @(Html.HiddenFor(m => m.Editing))
             @(Html.HiddenFor(m => m.Sector))
             @(Html.HiddenFor(m => m.Query))
+            @(Html.HiddenFor(m => m.CompanyNumber))
             @(Html.HiddenFor(m => m.OrganisationName))
             @if (Model.SicCodes != null)
             {

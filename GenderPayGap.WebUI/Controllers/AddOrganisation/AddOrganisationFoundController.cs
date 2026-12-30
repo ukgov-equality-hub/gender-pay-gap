@@ -81,7 +81,7 @@ namespace GenderPayGap.WebUI.Controllers.AddOrganisation
         {
             Organisation existingOrganisation = dataRepository.GetAll<Organisation>()
                 .Where(o => o.CompanyNumber == viewModel.CompanyNumber)
-                .Where(o => o.Status == OrganisationStatuses.Active) // Only redirect the user to an Active organisation (i.e. don't do this for Retired or Deleted organisations)
+                .Where(o => o.Status == OrganisationStatuses.Active || o.Status == OrganisationStatuses.Pending) // Only redirect the user to an Active or Pending organisation (i.e. don't do this for Retired or Deleted organisations)
                 .FirstOrDefault();
 
             // We expect an ID for organisations that are in our database
@@ -101,7 +101,13 @@ namespace GenderPayGap.WebUI.Controllers.AddOrganisation
                     });
             }
 
-            PopulateViewModelBasedOnCompanyNumber(viewModel);
+            CompaniesHouseCompany organisationFromCompaniesHouse = companiesHouseApi.GetCompany(viewModel.CompanyNumber);
+            if (UpdateFromCompaniesHouseService.IsCompaniesHouseAddressMissing(organisationFromCompaniesHouse))
+            {
+                return RedirectToManualAddressPage(viewModel, organisationFromCompaniesHouse);
+            }
+
+            PopulateViewModelBasedOnCompanyNumber(viewModel, organisationFromCompaniesHouse);
             return View("Found", viewModel);
         }
         #endregion GET
@@ -158,14 +164,9 @@ namespace GenderPayGap.WebUI.Controllers.AddOrganisation
 
         private IActionResult FoundPostWithCompanyNumber(AddOrganisationFoundViewModel viewModel)
         {
-            if (viewModel.IsUkAddress is null)
-            {
-                return RedirectToFoundPageWithUkAddressError(viewModel);
-            }
-
             Organisation existingOrganisation = dataRepository.GetAll<Organisation>()
                 .Where(o => o.CompanyNumber == viewModel.CompanyNumber)
-                .Where(o => o.Status == OrganisationStatuses.Active) // Only redirect the user to an Active organisation (i.e. don't do this for Retired or Deleted organisations)
+                .Where(o => o.Status == OrganisationStatuses.Active || o.Status == OrganisationStatuses.Pending) // Only redirect the user to an Active or Pending organisation (i.e. don't do this for Retired or Deleted organisations)
                 .FirstOrDefault();
 
             // We expect an ID for organisations that are in our database
@@ -183,6 +184,17 @@ namespace GenderPayGap.WebUI.Controllers.AddOrganisation
                         query = viewModel.Query,
                         sector = viewModel.Sector
                     });
+            }
+
+            CompaniesHouseCompany organisationFromCompaniesHouse = companiesHouseApi.GetCompany(viewModel.CompanyNumber);
+            if (UpdateFromCompaniesHouseService.IsCompaniesHouseAddressMissing(organisationFromCompaniesHouse))
+            {
+                return RedirectToManualAddressPage(viewModel, organisationFromCompaniesHouse);
+            }
+
+            if (viewModel.IsUkAddress is null)
+            {
+                return RedirectToFoundPageWithUkAddressError(viewModel);
             }
 
             User user = ControllerHelper.GetGpgUserFromAspNetUser(User, dataRepository);
@@ -210,6 +222,25 @@ namespace GenderPayGap.WebUI.Controllers.AddOrganisation
             return View("Found", viewModel);
         }
         #endregion POST
+
+
+        private IActionResult RedirectToManualAddressPage(
+            AddOrganisationFoundViewModel viewModel,
+            CompaniesHouseCompany organisationFromCompaniesHouse)
+        {
+            // Some companies don't have an address in Companies House (e.g. registered societies)
+            // We need an address, so switch to the "manual" journey, using the name and company number from Companies House
+            return RedirectToAction(
+                "ManualAddress",
+                "AddOrganisationManualAddress",
+                new AddOrganisationManualViewModel
+                {
+                    Sector = AddOrganisationSector.Private, // All companies imported from CoHo are private-sector
+                    Query = viewModel.Query,
+                    OrganisationName = UpdateFromCompaniesHouseService.FirstHundredChars(organisationFromCompaniesHouse.CompanyName),
+                    CompanyNumber = viewModel.CompanyNumber
+                });
+        }
 
 
         #region Methods to validate the view-models (used by both GET and POST requests)
@@ -268,8 +299,13 @@ namespace GenderPayGap.WebUI.Controllers.AddOrganisation
 
         private void PopulateViewModelBasedOnCompanyNumber(AddOrganisationFoundViewModel viewModel)
         {
-            CompaniesHouseCompany organisationFromCompaniesHouse = companiesHouseApi.GetCompany(viewModel.CompanyNumber);
+            PopulateViewModelBasedOnCompanyNumber(viewModel, companiesHouseApi.GetCompany(viewModel.CompanyNumber));
+        }
 
+        private static void PopulateViewModelBasedOnCompanyNumber(
+            AddOrganisationFoundViewModel viewModel,
+            CompaniesHouseCompany organisationFromCompaniesHouse)
+        {
             // Name
             viewModel.Name = organisationFromCompaniesHouse.CompanyName;
 
